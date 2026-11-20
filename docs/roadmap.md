@@ -1,11 +1,10 @@
 # DevTeam roadmap
 
 ## Current state
-2026-11-20. Slice 4 (config guard) is done and committed locally, not released: `plugin.json` is still 2.3.0 and nothing is pushed. Milestone **M1** has 13 slices; 1–4 are done.
+2026-11-20. Plugin 2.4.0, pushed to `main` and installed on this PC. Milestone **M1** has 13 slices; 1–4 are done and released.
 
 Pending that needs the user:
-- Release slice 4: bump to 2.4.0 and push (release flow in memory). The repo has no CI, so a push bills nothing.
-- After the release, restart Claude Code and watch the first live config-guard prompt (edit an existing `.eslintrc*` in any project) and the first live money-gate prompt. Neither hook has been seen in a live session yet.
+- Restart Claude Code so 2.4.0 loads, then watch the first live config-guard prompt (edit an existing `.eslintrc*` in any project) and the first live money-gate prompt. Neither hook has been seen in a live session yet.
 - `/feature` Stage 7 (the retro check) has still not run live: the session that built slice 4 had loaded the 2.2.0 skill. The next `/feature` run after a restart is its first live use.
 - Slice 2 edited five skill descriptions (adopt, adr, debug, project, tdd). The 2026-10-08 eval baseline is no longer directly comparable for those five. A paid eval re-run (slice 11) needs its own approval with the cost stated. Slice 11 should also reword the `/retro` description, which still lists a CLAUDE.md rule first (see `docs/specs/retro-that-runs.md`).
 
