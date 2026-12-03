@@ -441,6 +441,50 @@ class Stage5MarkerGrep(Rules):
         self.assertTrue(self.run_case({"src/my file.py": "x = 1  # noqa"}))
 
 
+class ReviewFixes(Rules):
+    """/code-review findings on slice 5 (docs/specs/skill-content.md, slice record)."""
+
+    def setUp(self):
+        self.feature = sections(read("skills", "feature", "SKILL.md"))
+
+    def test_stage_3_ends_with_a_green_commit_before_review(self):
+        stage3 = section(self.feature, r"^Stage 3\b")
+        self.assertFirmRule(stage3, "Stage 3 commits the green implementation so Stage 5 can diff it",
+                            r"commit", r"green", r"Stage 5")
+
+    def test_stage_2_records_the_collected_test_count(self):
+        stage2 = section(self.feature, r"^Stage 2\b")
+        self.assertFirmRule(stage2, "Stage 2 records the collected-test count for POST",
+                            r"(collected|test count)", r"(slice record|commit message)")
+
+    def test_a_brief_without_terms_gets_the_section(self):
+        stage0 = section(self.feature, r"^Stage 0\b")
+        self.assertFirmRule(stage0, "a brief without Terms gets a Terms section in /discover's format",
+                            r"(lacks|has no|without)", r"\bTerms\b", r"(add|create)", r"/discover")
+
+    def test_intermittent_regression_test_pins_the_deterministic_cause(self):
+        phase4 = section(sections(read("skills", "debug", "SKILL.md")), r"^Phase 4\b")
+        self.assertFirmRule(phase4, "an intermittent bug's regression test pins the deterministic cause",
+                            r"intermittent", r"deterministic", r"(stress|50)")
+
+    def test_guardian_lists_focus_markers_as_skips(self):
+        post = section(sections(read("agents", "test-guardian.md")), r"^POST mode")
+        found = self.assertRule(post, "the skip rule lists focus markers", r"added skip", r"critical")
+        for marker in [".only(", "fit(", "fdescribe("]:
+            self.assertIn(marker, found)
+
+
+class FocusMarkers(Stage5MarkerGrep):
+    """A focus marker runs one test and drops the rest, so it is a skip."""
+
+    LINES = {".only(": 'describe.only("totals", () => {})',
+             "fit(": 'fit("totals", () => {})',
+             "fdescribe(": 'fdescribe("totals", () => {})'}
+
+    def test_profit_and_benefit_calls_are_no_hit(self):
+        self.assertEqual(self.run_case({"src/a.py": "x = profit(1)\ny = benefit(2)"}), "")
+
+
 class Docs(Rules):
     """Criterion 13: README rows and the review-depth bullet."""
 
