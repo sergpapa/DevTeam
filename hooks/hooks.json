@@ -31,6 +31,15 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/route-hint.sh",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PreToolUse": [

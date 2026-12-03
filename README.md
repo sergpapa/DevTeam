@@ -1,6 +1,6 @@
 # DevTeam — an agent team for Claude Code
 
-A lean, credit-efficient development pipeline: **4 agents + 10 skills + a house voice + three hooks**, orchestrated by the main Claude Code session.
+A lean, credit-efficient development pipeline: **4 agents + 10 skills + a house voice + four hooks**, orchestrated by the main Claude Code session.
 
 ## Design philosophy
 
@@ -35,6 +35,7 @@ Sources for this shape: Anthropic's [Building effective agents](https://www.anth
 | `money-gate` | hook | — | Mechanical floor under the money rule: any tool call that can bill (push, Actions, deploy, publish, CI config, metered model API) gets a permission prompt naming the charge, even in auto mode | every matching tool call, automatically |
 | `peers` | hook | — | Lets two sessions you opened on one project find each other: a one-line notice of each live peer on every prompt, a heartbeat, a permission prompt before editing a peer's worktree, and cleanup when a session closes | every prompt, Bash call and edit, automatically |
 | `config-guard` | hook | — | Mechanical floor under "never weaken a check": changing an existing lint, formatter, type-checker, test-runner or git-hook config, or bypassing hooks (`--no-verify`, `core.hooksPath`, `HUSKY=0`), gets a permission prompt | every matching tool call, automatically |
+| `route-hint` | hook | — | Free routing nudge: when a prompt matches a trigger phrase in `hooks/route-hint.tsv`, adds one line naming the DevTeam skill it reads like and the phrase that matched. Precision first (never a wrong skill on the router, held-out and quiet tables), once per skill per session, silent on `/` commands; `DEVTEAM_ROUTE_HINT=off` turns it off | every prompt, automatically |
 | `graphify` | external tool (optional) | — | Context engine: local knowledge graph of the codebase; structural questions go to the graph instead of file reads | codebases past ~50 source files |
 
 Plus [CLAUDE.template.md](CLAUDE.template.md) — the standards file you install as your `CLAUDE.md`, loaded automatically every session (the money hard-stop, testing rules, code standards, definition of done).
