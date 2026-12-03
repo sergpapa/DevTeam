@@ -1,0 +1,21 @@
+# prompt	expected skill. Held-out positives for the route-hint hook, written before its phrase table so the table cannot be tuned to them. The hook must never name a wrong skill here and must name the right one on at least half. Spec: docs/specs/routing-hint.md criterion 4.
+Capture the reasoning behind moving from REST to gRPC as a decision record.	adr
+We chose Tailwind over CSS modules. Write that decision up so it sticks.	adr
+Payments fail intermittently in production and the logs show nothing useful.	debug
+Every so often the websocket drops and we can't figure out why.	debug
+I'm thinking about building something for freelance translators but the idea is still vague.	discover
+Help me shape a rough product idea before we write any code.	discover
+Make our agency site feel bold and premium, like an Awwwards winner.	edge
+I want a brutalist, experimental portfolio that nobody would mistake for a template.	edge
+Add dark mode to the settings page.	feature
+Build a CSV import for the contacts list.	feature
+Build me a whole recipe-sharing platform from scratch, through to v1.	project
+Pick up the project from where the roadmap says we stopped.	project
+This is the fourth time you forgot to update the changelog. How do we stop it recurring?	retro
+You did it again: committed straight to main. What should change so it never happens?	retro
+Write the failing tests for the tax calculator before any implementation.	tdd
+Add tests for the date parser first, then we write it.	tdd
+We bought a startup's codebase with zero docs. Get it into our pipeline.	adopt
+Onboard this undocumented legacy repo before we add anything.	adopt
+Before I commit, sweep the repo for dead files and secrets.	hygiene
+Run a hygiene pass over the project.	hygiene

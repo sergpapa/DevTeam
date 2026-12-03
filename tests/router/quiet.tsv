@@ -1,0 +1,39 @@
+# prompt that calls for no DevTeam skill; the route-hint hook must stay silent on every row. Spec: docs/specs/routing-hint.md criterion 5.
+Rename getUser to fetchUser in api.ts.
+What does this regex do?
+yes
+go ahead
+Yes, fix 1
+fix it
+Looks good, commit it.
+Run the tests.
+Explain the difference between let and const in JavaScript.
+Format this file with prettier.
+Show me the git log for the last week.
+Add a comment above this function explaining the retry delay.
+Why does this function return a Promise?
+Translate this error message into plain English.
+Bump lodash to the latest patch version.
+Delete the unused import on line 3.
+Summarize what changed in the last commit.
+How do I undo the last commit locally?
+Make the button text bold.
+continue
+Skip it
+What does flaky mean in testing?
+Can you read the README and tell me how to start the dev server?
+Push back on that review comment, I think it is wrong.
+Handle the edge cases in parseDate.
+What is a retro?
+Explain what an ADR is.
+Turn on debug logging.
+Discover which port the server uses.
+Show the project structure.
+Clean up this function.
+Why does the login fail?
+We decided to use tabs.
+Fix the typo in the README.
+Open the project in VS Code.
+What is the difference between a feature flag and a config value?
+Rename the feature branch to feat/login.
+Refactor this loop into a map call.
