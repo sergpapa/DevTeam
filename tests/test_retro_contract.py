@@ -93,6 +93,7 @@ class Pins(unittest.TestCase):
     def assertPositiveRule(self, text, why, *patterns):
         found = self.assertRule(text, why, *patterns)
         self.assertNotRegex(found, NEGATION, why + " (the rule sentence is negated)")
+        return found
 
     def read_or_fail(self, *parts):
         path = os.path.join(ROOT, *parts)
