@@ -75,6 +75,8 @@ Default to sequential work in the main session; it holds the full context and a 
 
 When parallel agents *write* files, give each its own git worktree so they can't overwrite each other, then merge. Always announce the fan-out and why before spending — and remember a normal feature slice fails test 1, so it stays in the main session.
 
+This rule covers subagents and worktrees *you* spawn. Sessions the user opened on the same project are already paid for, so they coordinate through the `/feature` Peers step (`parallel.md`) instead of stopping and asking the user to stop one.
+
 **A subagent must never mutate the working tree.** Review/audit/research agents are read-only: brief them to inspect other commits with `git show <commit>:<path>` and `git diff <a> <b>` — NEVER `git checkout` / `restore` / `stash` / `reset`, which silently revert the tree and can die mid-run leaving it broken. Commit before launching one, and require it to confirm `git status` is clean when it finishes.
 
 ## Context economy

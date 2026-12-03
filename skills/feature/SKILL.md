@@ -7,9 +7,11 @@ description: End-to-end TDD pipeline for building a feature or project (requirem
 
 You (the main session) are the orchestrator AND the implementer. Do not delegate implementation to subagents — you have the full conversation context; they do not. Delegate only the steps marked as agent launches, and skip any stage that does not apply (no UI → no design review; existing architecture fits → no architect). Announce which stages you are skipping and why.
 
-**Parallelism is the exception, not the default.** Fan work out to multiple subagents (or git worktrees) only when it is genuinely independent and large enough to earn the ~15× token multiplier — see the parallelism rule in CLAUDE.md. A normal slice does not qualify; build it in the main session.
+**Parallelism is the exception, not the default.** Fan work out to multiple subagents (or git worktrees) only when it is genuinely independent and large enough to earn the ~15× token multiplier — see the parallelism rule in CLAUDE.md. A normal slice does not qualify; build it in the main session. That rule is about work *you* spawn. Other sessions the user opened on this project are handled by the Peers step below: coordinate with them, never stop and ask the user to stop one.
 
 ## Stage 0 — Scope & interrogate
+**Peers** — run this step before the acceptance criteria, every time. Call ListAgents and take this session's name from its first line ("This session is NAME"), then run `sh "${CLAUDE_SKILL_DIR}/../../hooks/devteam-session.sh" register --name "NAME" --slice <slug> --stage 0` followed by the same script's `status`. Registering first means that of two sessions starting together, the later one always sees the other. Without ListAgents, use the first 8 characters of `$CLAUDE_CODE_SESSION_ID` as the name and tell the user that peers cannot message this session. With `no peers` in the output, `claim <slug>` with the same script and continue: nothing else in this skill changes, and the only output is one line saying no other session is working here. With a live peer, read `${CLAUDE_SKILL_DIR}/parallel.md` and follow it before going further: it decides whether you build in parallel or advise the user against it.
+
 Restate the request as concrete acceptance criteria (bulleted, testable). Before writing them, grill the request for the decisions that change what gets built, and get the answers now, in ONE batch — never mid-pipeline (a question asked at Stage 3 has already bought you the wrong Stage 2). Ask only the forks that actually change the build; for anything the user won't care about, propose a default and record it as an assumption rather than asking. The forks worth surfacing:
 - **Edges** — empty/absent input, the unauthorised user, the concurrent edit, the failure of anything this touches (network, payment, a third party). What should happen?
 - **Scope fence** — what is explicitly NOT in this slice, so it can't creep in.
@@ -52,6 +54,8 @@ Fix confirmed findings; push back on incorrect ones with reasoning rather than b
 
 ## Stage 6 — Hygiene & docs
 Run `/hygiene`. Update README/docs if behavior or setup changed. Commit.
+
+If a peer was active at any point during this slice, merge through the Merge section of `${CLAUDE_SKILL_DIR}/parallel.md` instead of committing on the main branch: it takes the merge lock, rebases, re-runs the suite, and only then updates the roadmap.
 
 **The pipeline never goes past local commits.** Do not `git push`, open a PR, trigger a workflow, or deploy to finish a slice — a push to a branch with armed workflows spends the user's Actions minutes, and no stage above needs it to call the slice done. Hand over the commit and let the user decide. If they ask you to push, first name the charge the push will trigger (money rule, CLAUDE.md).
 

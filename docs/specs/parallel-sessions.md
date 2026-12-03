@@ -81,7 +81,8 @@ What already exists: `ListAgents` names the local peer sessions (not their folde
     - `slice/*` worktrees and branches that are fully merged into `main` and have no live owner (`git worktree remove`, `git branch -d`).
     It never deletes unmerged commits or uncommitted changes. An unmerged branch, or a worktree with uncommitted changes, is kept and listed in the output as `kept: <path> (<reason>)`.
     - `<path>` is the worktree path, or the branch name when the branch has no worktree.
-    - `<reason>` is `unmerged` or `uncommitted changes`.
+    - `<reason>` is `unmerged`, `uncommitted changes`, or `no commits yet`.
+    - `no commits yet` covers a worktree on a branch that never had a commit of its own (its reflog has one entry). Such a branch is an ancestor of main the moment it is created, so ancestry alone would delete a peer's new worktree before it registers. Found in Stage 3, 2026-12-03.
     - "Merged" means the branch is an ancestor of the main branch. The branch is then deleted even when the caller's own HEAD is elsewhere, which `git branch -d` would refuse.
 13. `prune` runs automatically on `register`, `claim` and `lock`, and after every merge. It is silent when there is nothing to remove.
 14. `/hygiene` gains a check that runs `prune` and reports anything kept. When the registry is empty, no worktrees are listed beyond the main one, and no `slice/*` branches exist, it reports one line.
