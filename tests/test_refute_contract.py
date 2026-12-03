@@ -197,6 +197,36 @@ class FeatureStage5Refute(Pins):
                                 r"refut", r"\bcounts?\b", r"(confirmed|rejected|needs-validation)")
 
 
+class ReviewFixes(Pins):
+    """Slice 6 /code-review findings (all 4 confirmed by the refuter) and the verify observation."""
+
+    def setUp(self):
+        text = read("agents", "refuter.md")
+        self.agent = re.sub(r"\A---.*?^---\s*$", "", text, count=1, flags=re.S | re.M)
+        self.stage5 = section(sections(read("skills", "feature", "SKILL.md")), r"^Stage 5\b")
+
+    def test_scratch_scripts_live_outside_the_repo_and_are_deleted(self):
+        self.assertPositiveRule(self.agent, "scratch scripts go in a temp directory outside the repo",
+                                r"script", r"temp", r"outside the repo", r"delete")
+
+    def test_the_verdict_is_decided_after_the_evidence(self):
+        self.assertPositiveRule(self.agent, "the verdict is settled after the evidence, though written first",
+                                r"verdict", r"after the evidence")
+
+    def test_plugin_descriptions_name_the_refuter(self):
+        for path in [(".claude-plugin", "plugin.json"), (".claude-plugin", "marketplace.json")]:
+            self.assertRegex(read(*path), r"design-reviewer[^\"]*refuter|refuter[^\"]*agents",
+                             "/".join(path) + " must list the refuter agent")
+
+    def test_rejected_maps_to_no_change_needed_in_the_re_report(self):
+        self.assertPositiveRule(self.stage5, "a rejected finding is re-reported as no_change_needed",
+                                r"`rejected`", r"no_change_needed")
+
+    def test_a_settled_needs_validation_finding_follows_the_verdict_it_reaches(self):
+        self.assertPositiveRule(self.stage5, "once the fact is in, handle it as confirmed or rejected",
+                                r"once the fact", r"`confirmed`", r"`rejected`")
+
+
 class Docs(Pins):
     """Criterion 10: README."""
 
