@@ -56,8 +56,8 @@ Run the full test suite, then `/verify` to exercise the changed behavior end-to-
 
 **Refute pass.** After the reviewers return, send all `/code-review` and test-guardian POST findings to the **refuter** agent at once, in one launch. With zero findings, no refuter runs. design-reviewer findings are not sent: they are visual judgments a code-reading agent cannot refute. Send each finding as its claim, its failure scenario, and its `file:line`, without the reviewer's severity or confidence, so the refuter judges the claim and not the label. Then act on each verdict:
 - A `confirmed` finding is fixed, test-first when the fix changes behavior.
-- A `rejected` finding is recorded as a refusal in the slice record, with the refuter's reason. An undocumented refusal reads as an oversight to the next reader.
-- A `needs-validation` finding is settled by the main session, which gathers the named fact itself (runs the command or does the read the refuter named) and records it. It asks the user only when that fact is the user's intent.
+- A `rejected` finding is recorded as a refusal in the slice record, with the refuter's reason. An undocumented refusal reads as an oversight to the next reader. In the `/code-review` re-report, a `rejected` finding's outcome is `no_change_needed`.
+- A `needs-validation` finding is settled by the main session, which gathers the named fact itself (runs the command or does the read the refuter named) and records it. It asks the user only when that fact is the user's intent. Once the fact is in, the finding is handled as `confirmed` or `rejected` above.
 - The main session may overrule a `rejected` verdict only with evidence, recorded in the slice record.
 
 If a fix changes behavior, re-run Stage 4.
