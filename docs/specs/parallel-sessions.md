@@ -19,6 +19,21 @@ What already exists: `ListAgents` names the local peer sessions (not their folde
 - **Claim**: the directory `registry/claims/<slice-slug>/`, created with `mkdir`, which either succeeds or fails, so two sessions cannot both claim one slice. Its `owner` file holds the session id.
 - **Merge lock**: the directory `registry/merge.lock/`, created the same way, with an `owner` file and a creation time.
 
+## Interface (pinned in Stage 2, 2026-12-03)
+- **Files.** `hooks/devteam-session.sh` (the helper CLI), `hooks/peers.sh` (every hook event), `hooks/peers-lib.sh` (shared code, sourced by both), `skills/feature/parallel.md` (the protocol). `/feature` reads `parallel.md` only when a peer exists, so a solo run carries none of it. The skill addresses the CLI as `${CLAUDE_SKILL_DIR}/../../hooks/devteam-session.sh`.
+- **Identity.** The CLI takes the session id from `DEVTEAM_SESSION_ID`, else `CLAUDE_CODE_SESSION_ID` (verified: it equals the hook payload's `session_id` and the transcript name). With neither, it exits 2. Hooks read `session_id` and `cwd` from the payload.
+- **Time.** `DEVTEAM_NOW` (epoch seconds) overrides the clock, for tests. Live = heartbeat age under 1,800 s. Records expire after 86,400 s. Locks expire after 7,200 s.
+- **Record.** One line of JSON with these keys, in this order: `session_id`, `name`, `worktree`, `branch`, `slice`, `stage`, `heartbeat`. `worktree` is the absolute top-level path with `/` separators.
+- **Bad input.**
+  - An unknown subcommand, a missing `register` flag, or a slice slug that is not `[A-Za-z0-9._-]+` (or is `.` / `..`) exits 2 and writes nothing.
+  - `"`, `\` and control characters are removed from `--name`, `--slice` and `--stage` before they are stored, so a record is always one valid JSON line.
+  - The hook exits 0 with no output on any payload it cannot read.
+- **Main branch.** `main` if it exists, else `master`.
+- **Heartbeat.** The `UserPromptSubmit` and `SessionStart` hooks refresh it. So does a `PreToolUse` hook on Bash, PowerShell, Write, Edit and MultiEdit, because a long turn sends no prompts and would otherwise look dead after 30 minutes. A hook rewrites a heartbeat only when it is over 60 s old.
+- **Ownership of a path.** A file belongs to the longest worktree path that contains it, out of all live records' worktrees and the top level of the payload's `cwd`. The longest match decides, because the desktop app nests worktrees inside the repo (`.claude/worktrees/<name>`). A nested worktree's file must not count as the outer checkout's.
+- **Merging.** It fast-forwards the main checkout (the first entry of `git worktree list`) with `git -C <main checkout> merge --ff-only slice/<slug>`. The roadmap update is committed on the slice branch after the rebase and under the lock, so the merge carries it. Slice branches never touch the roadmap before that.
+- **Late peer.** A session that is building in the main checkout when a peer appears moves to a worktree before its next edit. It carries its work over on a `slice/<slug>` branch.
+
 ## Acceptance criteria
 
 ### A. Presence (hook, no model call)
@@ -34,8 +49,9 @@ What already exists: `ListAgents` names the local peer sessions (not their folde
    - `status`
    - `lock` / `unlock`
    - `prune [--dead NAME...]`
-   `claim` fails with exit 1 and names the owner when a live session already holds the slice.
-4. `/feature` Stage 0 gains a **Peers** step that runs before the acceptance criteria. It runs `status`. With no live peers it registers, claims the slice, and continues as today, adding nothing to the output beyond one line.
+   `claim` fails with exit 1 and names the owner when a live session already holds the slice. `claim` and `lock` also exit 1, telling the session to `register` first, when the session has no record. `release` and `unlock` exit 1 when the slice or the lock belongs to another session.
+   `status` prints one line per live peer (`peer <name> slice=<s> stage=<t> branch=<b> worktree=<w>`), then one line per claim (`claim <slug> <name>`), a `lock <name>` line when the lock is held, and `main <path>` last. With no live peers, its first line is `no peers`.
+4. `/feature` Stage 0 gains a **Peers** step that runs before the acceptance criteria. It runs `register`, then `status`. Registering first means that of two sessions starting together, at least the later one sees the other. With no live peers it claims the slice and continues as today, adding nothing to the output beyond one line.
 5. With a live peer, the session reads the peer's slice spec and decides:
    - **Parallel** when the slices are independent: no shared files predicted, and neither needs the other's output. It claims, moves into its own worktree on `slice/<slug>`, and messages the peer.
    - **Advise against** when the user asked for the slice the peer holds, when files are predicted to overlap, or when one slice depends on the other. The session names the reason and the specific files or dependency. It offers the safe alternative: a different independent slice, or side work for the peer's slice (Stage 5 reviews, the next slice's Stage 0 spec). It waits for the user.
@@ -63,7 +79,10 @@ What already exists: `ListAgents` names the local peer sessions (not their folde
     - claims whose owner record is gone;
     - a merge lock whose owner record is gone or which is over 2 hours old;
     - `slice/*` worktrees and branches that are fully merged into `main` and have no live owner (`git worktree remove`, `git branch -d`).
-    It never force-deletes. An unmerged branch, or a worktree with uncommitted changes, is kept and listed in the output as `kept: <path> (<reason>)`.
+    It never deletes unmerged commits or uncommitted changes. An unmerged branch, or a worktree with uncommitted changes, is kept and listed in the output as `kept: <path> (<reason>)`.
+    - `<path>` is the worktree path, or the branch name when the branch has no worktree.
+    - `<reason>` is `unmerged` or `uncommitted changes`.
+    - "Merged" means the branch is an ancestor of the main branch. The branch is then deleted even when the caller's own HEAD is elsewhere, which `git branch -d` would refuse.
 13. `prune` runs automatically on `register`, `claim` and `lock`, and after every merge. It is silent when there is nothing to remove.
 14. `/hygiene` gains a check that runs `prune` and reports anything kept. When the registry is empty, no worktrees are listed beyond the main one, and no `slice/*` branches exist, it reports one line.
 
