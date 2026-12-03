@@ -3,18 +3,21 @@
 ## Current state
 2026-12-03. Plugin 2.4.0 is on `main`. Two branches wait for review, both local only: no merge, no push, no version bump.
 - `feat/parallel-sessions` holds slice 14.
-- `feat/skill-content` holds slice 5 and is stacked on `feat/parallel-sessions`, because both change `/feature` and `/tdd`. Merging `feat/skill-content` brings slice 14 with it.
+- `feat/skill-content` holds slice 5 and is stacked on `feat/parallel-sessions`, because both change `/feature` and `/tdd`.
+- `feat/refute-pass` holds slice 6 and is stacked on `feat/skill-content`, because both change `/feature` Stage 5. Merging `feat/refute-pass` brings slices 5 and 14 with it.
 
-M1 slices 1-5 and 14 are done.
+M1 slices 1-6 and 14 are done.
 
 Pending that needs the user:
-- Review both branches, then merge them, bump the version, and reinstall the plugin. Restart Claude Code so the `peers` hook loads. Re-copy `CLAUDE.template.md` into `~/.claude/CLAUDE.md`, because criterion 15 changed its parallelism section.
+- Review the three branches, then merge them, bump the version, and reinstall the plugin. Restart Claude Code so the `peers` hook loads. Re-copy `CLAUDE.template.md` into `~/.claude/CLAUDE.md`, because criterion 15 changed its parallelism section.
 - First live test of parallel sessions: open two sessions on one project and ask each for a different roadmap item. Watch for the `DevTeam peer:` line, the claim, the move to worktrees, the messages, and the locked merge. Check that the `SessionEnd` hook removes the record when a session closes. None of these have run in a real session yet. The end-to-end check ran as shell commands on a scratch repo.
 - Unchanged from before: the first live config-guard and money-gate prompts, and the first live `/feature` Stage 7, are still unobserved. The slice 11 eval re-run still needs a cost approval.
 
 - Slice 5's new rules have not run in a real session yet: the Terms section, the `/debug` failing loop, characterization with a sabotage check, the Stage 5 marker grep, and the green commit before review.
 
-Next action: slice 6 (refute pass).
+- The refuter agent has run only as a subagent told to follow `agents/refuter.md`, because the installed plugin is 2.4.0. It runs as `devteam:refuter` only after a reinstall.
+
+Next action: slice 7 (routing hint hook).
 
 ## M1 — Close the gaps found in the 12-repo comparison
 Source: the 2026-11-20 comparison of DevTeam against 12 agent/skill repos (superpowers, mattpocock/skills, compound-engineering, ECC, gstack, wshobson/agents, anthropics/skills, addyosmani/agent-skills, taste-skill, cloudflare/security-audit-skill, caveman, Claude-BugHunter). The user approved every slice below.
@@ -24,7 +27,7 @@ Source: the 2026-11-20 comparison of DevTeam against 12 agent/skill repos (super
 - [x] 3. **Retro that runs.** `/feature` ends with a retro check (one line when nothing recurred); retro adopts the durable-lesson bar and the cheapest-form ladder (test or hook before prose).
 - [x] 4. **Config-protection hook.** Ask (never block, by user decision) before edits to existing lint, formatter, type-checker, test-runner and git-hook config and before `--no-verify` / hooks-path bypasses.
 - [x] 5. **Skill content.** Terms section in `docs/brief.md` used by later stages; `/debug` built around a failing loop, plus the layer-ordering trap; rationalization tables in `/tdd` and `/debug`; characterization-first evidence strategy for legacy code in `/tdd` and `/adopt`; test-guardian POST checks for new suppressions, skips, and deleted tests; per-slice test seams as a Stage 0 default.
-- [ ] 6. **Refute pass.** `/feature` Stage 5 review findings go to a fresh agent briefed to refute them; each ends confirmed, needs-validation (names the missing fact), or rejected.
+- [x] 6. **Refute pass.** `/feature` Stage 5 review findings go to a fresh agent briefed to refute them; each ends confirmed, needs-validation (names the missing fact), or rejected.
 - [ ] 7. **Routing hint hook.** UserPromptSubmit keyword match that names the DevTeam skill a prompt calls for; no model call.
 - [ ] 8. **Stop-hook contract.** A `/feature` slice cannot end without test-guardian PRE and red-test evidence, unless the user waives it.
 - [ ] 9. **Always-on context trim.** Cut `CLAUDE.template.md` (1,860 words) by moving detail into the skills that use it.
@@ -49,3 +52,4 @@ Slices 12 and 13 were first deferred because `/edge` showed 0 calls in the 2026-
 - 2026-12-03: slice 14 retro. test-guardian PRE failed the first suite in 5 of 5 M1 slices, for the same three kinds of gap each time. With user approval, `/tdd` gains "The self-check before PRE": pair every silent case with a case on the same setup that asserts the thing happens, race-test anything atomic, and feed it hostile input. Pinned by `tests/test_tdd_contract.py` (4 tests). Commit separate from the slice's.
 - 2026-12-03: slice 5 done (skill content), on branch `feat/skill-content`, stacked on `feat/parallel-sessions`. `/discover` and `/adopt` write a Terms section in the brief; `/feature` Stage 0 uses and extends it and names each slice's test seam. `/debug` is rebuilt around a failing loop and names the layer-ordering trap. `/tdd` gains characterization-first with a sabotage check, which `/adopt` Milestone 0 uses. `/tdd` and `/debug` gain rationalization tables. test-guardian POST audits the whole slice for added suppressions, skips, focus markers, deleted test files and a lower test count, and `/feature` Stage 5 runs POST on a marker grep hit. User decisions: the override-layer meaning of the trap, the sabotage check, the widened POST trigger, and read-and-append Terms. test-guardian PRE failed the first suite (8 findings) and passed the second. /code-review found 2 important defects (POST silently skipped before a green commit existed; focus markers missed), both fixed test-first, plus 3 nits fixed and 2 declined. Suite: 323 of 323 self-tests and 237 of 237 money-gate cases. Details: `docs/specs/skill-content.md`.
 - 2026-12-03: slice 5 retro. Prose pins passed reversed sentences in slice 3 (7 of 12 pin groups) and slice 5 (4 pins), because `Pins.assertRule` claimed to reject negated sentences but never checked. With user approval, `assertRule` now rejects a reversing word (never, don't, do not, ...) outside code spans, and a new `assertProhibition` pins rules that must say "never"; the 2 retro pins that state prohibitions use it. Slice 5's local twin (`assertFirmRule`, `HARD_NEGATION`, `prose`) is folded into the shared helper. Pinned by `tests/test_pin_helpers.py` (8 tests). Suite: 331 of 331. Commit separate from the slice's.
+- 2026-12-03: slice 6 done (refute pass), on branch `feat/refute-pass`, stacked on `feat/skill-content`. New `agents/refuter.md` (read-only, sonnet) starts from the assumption that each finding is wrong and returns `confirmed`, `needs-validation` (names the missing fact) or `rejected`, each with evidence. `/feature` Stage 5 sends all `/code-review` and POST findings to one refuter after the reviewers return, without severity or confidence; design-reviewer findings stay out. User decisions: a new agent file, code-review and POST scope, one refuter per batch, and the main session settles needs-validation. test-guardian PRE failed the first suite (11 findings) and passed the second. One user-approved test-helper fix (`assertPositiveRule` returned None). POST passed. The refute pass ran on this slice's own 4 review findings, confirmed all 4, and showed a fifth problem (verdict written before the evidence); all 5 fixed test-first. Suite: 374 of 374 self-tests and 237 of 237 money-gate cases. Details: `docs/specs/refute-pass.md`.
