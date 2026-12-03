@@ -23,7 +23,7 @@ The invoking prompt tells you the mode (PRE or POST), where the spec/acceptance 
 ## POST mode (implementation exists)
 1. Diff the whole slice from the red commit (where tests were approved), implementation files included: `git diff <red-commit> HEAD`. ANY weakening of a test — deleted tests, loosened assertions, broadened tolerances — is a critical finding. So is each of these, wherever it appears:
    - An added suppression is critical: `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `# noqa`, `# type: ignore`, `pragma: no cover`, `istanbul ignore`, or any other comment that silences a check.
-   - An added skip is critical: `.skip(`, `xit(`, `@pytest.mark.skip`, `xfail`, `unittest.skip`, `@Disabled`, `t.Skip`, or any other way a test stops running.
+   - An added skip is critical: `.skip(`, `xit(`, `@pytest.mark.skip`, `xfail`, `unittest.skip`, `@Disabled`, `t.Skip`, a focus marker that runs one test and drops the rest (`.only(`, `fit(`, `fdescribe(`), or any other way a test stops running.
    - A deleted test file is critical, renamed ones included unless every test in it survives.
    - A collected-test count lower than at the red commit is critical. Take the red count from the slice record, or run the suite in a temporary `git worktree add` of the red commit and remove it afterwards.
    - Downgrade one of these only when the spec or a recorded user approval covers it, and name where.
