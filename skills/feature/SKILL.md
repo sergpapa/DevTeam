@@ -54,7 +54,13 @@ Run the full test suite, then `/verify` to exercise the changed behavior end-to-
 - **`test-guardian` POST when the test files changed after PRE, or when an added code line carries a suppression or skip marker.** Its central question is "were the tests weakened to make the implementation pass?", and two commands answer whether to ask it, in seconds. `git diff --stat <red-commit> HEAD -- <test paths>` shows moved tests. `git diff --no-color --no-ext-diff -U0 <red-commit> HEAD -- . ':(exclude)*.md' | grep -v '^+++ ' | grep -E '^\+(.*[^[:alnum:]_.])?[xf](it|describe)\(|^\+.*(\.only\(|@ts-ignore|@ts-expect-error|eslint-disable|# ?noqa|# ?type: ?ignore|pragma: no cover|istanbul ignore|c8 ignore|\.skip\(|@pytest\.mark\.skip|xfail|unittest\.skip|@Disabled|@Ignore|t\.Skip)'` prints every added line that silences a check or skips a test; Markdown is excluded so docs that name a marker do not count. If both are empty, say so in the report and skip the agent; spend the budget on Stage 4 instead. Also run POST when the implementation had to interpret an ambiguous test.
 - **`design-reviewer` only if something user-facing changed.** A behaviour-neutral refactor has no UI to review.
 
-Fix confirmed findings; push back on incorrect ones with reasoning rather than blindly applying them, and record each refusal with its reason where the slice is documented — an undocumented refusal reads as an oversight to the next reader. If a fix changes behavior, re-run Stage 4.
+**Refute pass.** After the reviewers return, send all `/code-review` and test-guardian POST findings to the **refuter** agent at once, in one launch. With zero findings, no refuter runs. design-reviewer findings are not sent: they are visual judgments a code-reading agent cannot refute. Send each finding as its claim, its failure scenario, and its `file:line`, without the reviewer's severity or confidence, so the refuter judges the claim and not the label. Then act on each verdict:
+- A `confirmed` finding is fixed, test-first when the fix changes behavior.
+- A `rejected` finding is recorded as a refusal in the slice record, with the refuter's reason. An undocumented refusal reads as an oversight to the next reader.
+- A `needs-validation` finding is settled by the main session, which gathers the named fact itself (runs the command or does the read the refuter named) and records it. It asks the user only when that fact is the user's intent.
+- The main session may overrule a `rejected` verdict only with evidence, recorded in the slice record.
+
+If a fix changes behavior, re-run Stage 4.
 
 ## Stage 6 — Hygiene & docs
 Run `/hygiene`. Update README/docs if behavior or setup changed. Commit.
@@ -71,4 +77,4 @@ Run this in the main session after the Stage 6 commit, with no subagent: a cold 
 When nothing clears the bar, the whole output is one line: `Retro: nothing recurred.` When something does, run `/retro` from Stage 2 with those lessons. Nothing is applied before the user approves it, and approved changes go in their own commit, never into the slice's.
 
 ## Final report to the user
-Lead with what was built and whether every stage passed. Include: acceptance criteria status, test count and coverage of the criteria, review verdicts, decisions recorded, the `Retro:` line or the retro proposals, and anything deferred or flagged. Report failures plainly — never present a partially-verified feature as done.
+Lead with what was built and whether every stage passed. Include: acceptance criteria status, test count and coverage of the criteria, review verdicts, the refute counts (confirmed, needs-validation, rejected), decisions recorded, the `Retro:` line or the retro proposals, and anything deferred or flagged. Report failures plainly — never present a partially-verified feature as done.
