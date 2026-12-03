@@ -1,7 +1,7 @@
 # DevTeam roadmap
 
 ## Current state
-2026-12-03. Plugin 2.4.0 is on `main`. Two branches wait for review, both local only: no merge, no push, no version bump.
+2026-12-03. Plugin 2.4.0 is on `main`. Three stacked branches wait for review, all local only: no merge, no push, no version bump.
 - `feat/parallel-sessions` holds slice 14.
 - `feat/skill-content` holds slice 5 and is stacked on `feat/parallel-sessions`, because both change `/feature` and `/tdd`.
 - `feat/refute-pass` holds slice 6 and is stacked on `feat/skill-content`, because both change `/feature` Stage 5. Merging `feat/refute-pass` brings slices 5 and 14 with it.
@@ -12,9 +12,7 @@ Pending that needs the user:
 - Review the three branches, then merge them, bump the version, and reinstall the plugin. Restart Claude Code so the `peers` hook loads. Re-copy `CLAUDE.template.md` into `~/.claude/CLAUDE.md`, because criterion 15 changed its parallelism section.
 - First live test of parallel sessions: open two sessions on one project and ask each for a different roadmap item. Watch for the `DevTeam peer:` line, the claim, the move to worktrees, the messages, and the locked merge. Check that the `SessionEnd` hook removes the record when a session closes. None of these have run in a real session yet. The end-to-end check ran as shell commands on a scratch repo.
 - Unchanged from before: the first live config-guard and money-gate prompts, and the first live `/feature` Stage 7, are still unobserved. The slice 11 eval re-run still needs a cost approval.
-
 - Slice 5's new rules have not run in a real session yet: the Terms section, the `/debug` failing loop, characterization with a sabotage check, the Stage 5 marker grep, and the green commit before review.
-
 - The refuter agent has run only as a subagent told to follow `agents/refuter.md`, because the installed plugin is 2.4.0. It runs as `devteam:refuter` only after a reinstall.
 
 Next action: slice 7 (routing hint hook).
