@@ -89,6 +89,7 @@ take() {
   [ "$own" = "$sid" ] && return 0
   held=0
   if [ -z "$own" ]; then held=1
+  elif [ -f "$sessions/$own.json" ] && ! load "$sessions/$own.json"; then held=1  # mid-rewrite
   elif is_live "$own"; then
     held=1
     if [ "$1" = "$lockdir" ]; then
@@ -107,8 +108,11 @@ take() {
   take "$1" "$2"
 }
 
+# old_dir DIR: DIR was last changed over 2 minutes ago (real clock: the
+# question is whether a racer could still be writing its owner file).
+old_dir() { [ -n "$(find "$1" -maxdepth 0 -mmin +2 2>/dev/null)" ]; }
+
 prune() {
-  dead_names=$*
   for f in "$sessions"/*.json; do
     [ "$f" != "$me" ] && load "$f" || continue
     if dt_age "$r_hb" && [ "$age" -gt "$DT_EXPIRE" ]; then
@@ -124,12 +128,16 @@ prune() {
     owner_of "$d"
     if [ -n "$own" ] && [ ! -f "$sessions/$own.json" ]; then
       rm -rf "$d" && printf 'removed: claim %s (its session is gone)\n' "${d##*/}"
+    elif [ -z "$own" ] && old_dir "$d"; then
+      rm -rf "$d" && printf 'removed: claim %s (no owner; its session died while claiming)\n' "${d##*/}"
     fi
   done
   if [ -d "$lockdir" ]; then
     owner_of "$lockdir"; created=; IFS= read -r created < "$lockdir/created" 2>/dev/null || :
     if [ -n "$own" ] && { [ ! -f "$sessions/$own.json" ] || { dt_age "$created" && [ "$age" -gt "$DT_LOCK_EXPIRE" ]; }; }; then
       rm -rf "$lockdir" && printf 'removed: merge lock (holder gone or lock over 2 h old)\n'
+    elif [ -z "$own" ] && old_dir "$lockdir"; then
+      rm -rf "$lockdir" && printf 'removed: merge lock (no owner; its session died while locking)\n'
     fi
   fi
   prune_branches
@@ -150,18 +158,24 @@ prune_branches() {
   git worktree prune 2>/dev/null
   main_checkout
   map=$(git worktree list --porcelain | awk '/^worktree /{w=substr($0,10)} /^branch refs\/heads\//{print substr($0,19) "\t" w}')
-  live_branches=
+  # Protected: the branch of every record still on disk (an idle session is
+  # still open until its record expires or is pruned --dead), and
+  # slice/<slug> for every claim (a session setting up its worktree).
+  protected=
   for f in "$sessions"/*.json; do
-    load "$f" && dt_age "$r_hb" && [ "$age" -lt "$DT_LIVE" ] && live_branches="$live_branches
+    load "$f" && protected="$protected
 $r_branch"
   done
-  tab=$(printf '\t')
+  for d in "$claims"/*; do
+    [ -d "$d" ] && protected="$protected
+slice/${d##*/}"
+  done
   git for-each-ref --format='%(refname:short)' refs/heads/slice/ | while IFS= read -r b; do
-    case "$live_branches
+    case "$protected
 " in *"
 $b
 "*) continue ;; esac
-    wt=$(printf '%s\n' "$map" | sed -n "s|^$b$tab||p" | head -n 1)
+    wt=$(printf '%s\n' "$map" | awk -F '\t' -v b="$b" '$1 == b { print $2; exit }')
     [ -n "$wt" ] && [ "$wt" = "$mainwt" ] && continue
     if ! git merge-base --is-ancestor "$b" "$mainb" 2>/dev/null; then
       printf 'kept: %s (unmerged)\n' "${wt:-$b}"; continue

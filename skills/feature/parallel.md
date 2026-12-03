@@ -35,7 +35,7 @@ Stage 6 of `/feature` runs this whenever a peer was active during the slice, ins
 2. Rebase your branch onto the main branch: `git rebase <main branch>` inside your worktree.
 3. Run the full suite in your worktree.
 4. Rewrite the roadmap's single `Current state` and check the slice's box, then commit on your branch.
-5. Fast-forward the main branch: `git -C <main checkout> merge --ff-only <your branch>`. The `main` line of `status` names the main checkout.
+5. Check that `git -C <main checkout> symbolic-ref --short HEAD` prints the main branch; if it does not, release the lock and stop, because a fast-forward there would land on whatever branch the user left checked out. Then fast-forward the main branch: `git -C <main checkout> merge --ff-only <your branch>`. The `main` line of `status` names the main checkout.
 6. Run `unlock`, then `release <slug>`.
 7. SendMessage each live peer that main moved (Messaging, second bullet).
 8. Run `prune` and include any `kept:` line in your report.

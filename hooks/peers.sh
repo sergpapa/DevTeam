@@ -13,10 +13,12 @@
 #   with no prompts does not look dead.
 # - PreToolUse Write/Edit/MultiEdit: refresh, then ask (never deny) when the
 #   file lies in a worktree a live peer has registered.
+# - SessionEnd: remove this session's record, claims and merge lock.
 #
 # Contract: reads the hook JSON on stdin, prints a line, an ask decision, or
 # nothing, and always exits 0. It never creates a record; devteam-session.sh
-# does that. Builtins only (see peers-lib.sh).
+# does that. Builtins only on the hot paths (see peers-lib.sh); a heartbeat
+# rewrite (at most once a minute) and SessionEnd may start `mv` / `rm`.
 
 case $0 in */*|*\\*) here=${0%[/\\]*} ;; *) here=. ;; esac
 . "$here/peers-lib.sh" || exit 0
@@ -39,6 +41,7 @@ case $sid in ''|*[!A-Za-z0-9_-]*) exit 0 ;; esac
 json hook_event_name
 case $v in
   UserPromptSubmit|SessionStart) mode=presence ;;
+  SessionEnd) mode=end ;;
   PreToolUse)
     json tool_name
     case $v in
@@ -58,11 +61,28 @@ dt_now
 me=$sessions/$sid.json
 if dt_read "$me"; then
   dt_field heartbeat "$rec"
+  # Write beside, then rename: a reader must never see a truncated record, or
+  # a peer's `claim` would take this live session's slice.
   if dt_age "$v" && [ "$age" -ge "$DT_BEAT" ]; then
-    printf '%s"heartbeat":%s}\n' "${rec%\"heartbeat\":*}" "$now" > "$me" 2>/dev/null
+    tmp=$sessions/.$sid.hb.$$
+    printf '%s"heartbeat":%s}\n' "${rec%\"heartbeat\":*}" "$now" > "$tmp" 2>/dev/null &&
+      mv -f "$tmp" "$me" 2>/dev/null || rm -f "$tmp" 2>/dev/null
   fi
 fi
 [ "$mode" != beat ] || exit 0
+
+if [ "$mode" = end ]; then
+  # The session is closing: drop its record and whatever it holds, so the
+  # next session does not see a ghost peer for 30 minutes.
+  reg=${sessions%/sessions}
+  for d in "$reg"/claims/* "$reg"/merge.lock; do
+    [ -f "$d/owner" ] || continue
+    own=; IFS= read -r own < "$d/owner" || :
+    [ "$own" = "$sid" ] && rm -rf "$d"
+  done
+  rm -f "$me"
+  exit 0
+fi
 
 if [ "$mode" = presence ]; then
   for f in "$sessions"/*.json; do

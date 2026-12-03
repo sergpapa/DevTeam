@@ -1,6 +1,6 @@
 # DevTeam — an agent team for Claude Code
 
-A lean, credit-efficient development pipeline: **3 agents + 10 skills + a house voice + two hooks**, orchestrated by the main Claude Code session.
+A lean, credit-efficient development pipeline: **3 agents + 10 skills + a house voice + three hooks**, orchestrated by the main Claude Code session.
 
 ## Design philosophy
 
@@ -32,6 +32,7 @@ Sources for this shape: Anthropic's [Building effective agents](https://www.anth
 | `/edge` | skill | — | Award-grade design direction for user-facing UI: five laws, six dials, six named profiles (Swiss, brutalist, dark-luxury, immersive, editorial, hybrid), a free-only stack, and non-negotiable accessibility and performance floors | before designing a site or UI that should feel bold, premium, or experimental |
 | `Plain` | output style | — | How answers read: answer first, plain language, no filler — and the evidence (errors, security findings, test failures) never compressed | every response, automatically, whenever the plugin is enabled |
 | `money-gate` | hook | — | Mechanical floor under the money rule: any tool call that can bill (push, Actions, deploy, publish, CI config, metered model API) gets a permission prompt naming the charge, even in auto mode | every matching tool call, automatically |
+| `peers` | hook | — | Lets two sessions you opened on one project find each other: a one-line notice of each live peer on every prompt, a heartbeat, a permission prompt before editing a peer's worktree, and cleanup when a session closes | every prompt, Bash call and edit, automatically |
 | `config-guard` | hook | — | Mechanical floor under "never weaken a check": changing an existing lint, formatter, type-checker, test-runner or git-hook config, or bypassing hooks (`--no-verify`, `core.hooksPath`, `HUSKY=0`), gets a permission prompt | every matching tool call, automatically |
 | `graphify` | external tool (optional) | — | Context engine: local knowledge graph of the codebase; structural questions go to the graph instead of file reads | codebases past ~50 source files |
 
@@ -55,7 +56,7 @@ Output styles don't reach subagents — they run their own system prompts — so
 
 ## Mechanical floor: the money-gate hook
 
-Apart from the two hooks, everything in this plugin is a prompt, which holds only as long as the model remembers it. The money rule is the one place where a slip costs real money, so it also gets a mechanical check: [hooks/money-gate.sh](hooks/money-gate.sh), registered as a `PreToolUse` hook in [hooks/hooks.json](hooks/hooks.json).
+Apart from the hooks, everything in this plugin is a prompt, which holds only as long as the model remembers it. The money rule is the one place where a slip costs real money, so it also gets a mechanical check: [hooks/money-gate.sh](hooks/money-gate.sh), registered as a `PreToolUse` hook in [hooks/hooks.json](hooks/hooks.json).
 
 - **What it watches.** `Bash` and `PowerShell` commands for `git push` (not `--dry-run`), `gh workflow run|enable`, `gh run rerun`, `gh pr create|merge`, commands that *write* a CI workflow file (redirects, `tee`, `cp`/`mv` into the folder, `sed -i`, `curl -o`, `Set-Content`, `git add`, and similar; reading, grepping, or downloading a file whose URL mentions the folder never asks), deploy and provisioning CLIs (`vercel`, `netlify deploy`, `wrangler deploy`, `fly deploy`, `docker push`, `terraform apply`, `pulumi up`, `cdk|sam|serverless|firebase deploy`, `railway up`, `heroku create`, `supabase … deploy|push`, `aws … create|run|start|put|deploy|invoke`, `gcloud … deploy|create|submit`, `az … create`), package publishing (`npm|pnpm|yarn|cargo publish`, `twine upload`, `gem|nuget push`), and network calls (`curl`, `wget`, `Invoke-RestMethod`, …) to metered model APIs (`api.openai.com`, `api.anthropic.com`, …). Commands are checked one segment at a time (split on `;`, `&&`, `|`, newlines), so `--dry-run` only exempts its own segment. Matching ignores case and accepts full paths and `.exe`/`.cmd` suffixes. `Write`/`Edit` calls whose path is a CI/CD config (`.github/workflows/`, `.gitlab-ci.yml`, `.circleci/`, `Jenkinsfile`, `azure-pipelines.yml`, `bitbucket-pipelines.yml`, `.buildkite/`, `.travis.yml`, `cloudbuild.yml`).
 - **What it does on a match.** Returns `permissionDecision: "ask"` with a reason you can decide from on its own: the command segment (or file) that matched, what it does, and the cost as one of `bills now`, `can bill now`, `bills later`, `no charge, but public and permanent`, or `free by itself`, with the meter and account. When several segments match, the most expensive is shown. For example: ``Command: `git push origin main`. What it does: pushes commits to a remote. Cost: can bill now - if the target branch has GitHub Actions workflows, the push starts runs billed as Actions minutes…``. Claude Code then shows you a permission prompt labelled `[plugin:devteam]`, even in auto mode. In a headless `claude -p` run there is nobody to ask, so the call is denied and Claude reads the reason — which is the right outcome unattended.
@@ -77,6 +78,17 @@ The cheapest way to make a failing check pass is to change the check: add an ign
 - **Known misses.** Upper-case config names, shell edits of the shared files, writes from inside `python -c`/`node -e` or through variables, paths with spaces, and Vitest config kept inside `vite.config.*`.
 - **Speed.** Calls that name no guarded file and no bypass word are dismissed by shell builtins alone, about 6 ms on top of starting `sh` (60–70 ms per call in total in Git Bash on Windows). A shell command that mentions one goes through one awk process, about 150–170 ms.
 - **Testing it.** `python -m unittest discover -s tests` includes 4 config-guard modules (`tests/test_config_guard_*.py`): every basename in the spec's table, every shell form and bypass, the shared-file comparisons, and the hook contract (valid JSON, exit 0, the builtins-only fast path, the executable bit).
+
+## Two sessions on one project
+
+Open two sessions on the same repo and ask each for a roadmap item. They coordinate instead of colliding (spec: [docs/specs/parallel-sessions.md](docs/specs/parallel-sessions.md)):
+- **They find each other.** `/feature` Stage 0 registers the session in a small registry inside `.git/devteam/` (shared by every worktree of the clone, never committed), and the `peers` hook prints a `DevTeam peer:` line on every prompt while another session is live.
+- **They decide.** Each claims its slice; a claim is a `mkdir`, so two sessions can never hold one slice. Independent slices run in parallel, each in its own worktree on `slice/<slug>`. Same slice, overlapping files or a dependency gets advice against it with the reason, and you can override.
+- **They talk.** Sessions message each other with SendMessage at claim, after a merge ("rebase"), and before touching a path the other's spec names. You never relay.
+- **They merge one at a time.** Under a merge lock: rebase, full suite, roadmap update, fast-forward main. A red suite never merges.
+- **They clean up.** `prune` (run on every claim, lock and merge, and by `/hygiene`) removes dead sessions' records, claims and locks and merged `slice/*` worktrees and branches. It never deletes unmerged commits or uncommitted changes; it lists them as `kept:`. A closing session removes its own record through the `SessionEnd` hook.
+
+The helper is [hooks/devteam-session.sh](hooks/devteam-session.sh) (`status` shows who is working where). The hook is [hooks/peers.sh](hooks/peers.sh), builtins only on its hot paths: 2–7 ms on top of starting `sh` with five sessions registered (measured on Windows).
 
 ## Usage
 
@@ -179,7 +191,7 @@ python -m unittest discover -s tests -v
 
 They catch what `validate` lets through. A skill whose frontmatter Claude Code cannot parse, such as an unquoted `: ` in a description, loads with no name and disappears from the skill list without an error. A `name` that does not match its folder also passes `validate`. The suite also checks that each skill description says when to use it, that each skill stays under 20 KB, and that no file holds a double-encoded character (an em dash saved as three characters of mojibake).
 
-The suite also includes a free router. It ranks the skill descriptions against [tests/router/cases.tsv](tests/router/cases.tsv), a table of prompts written the way people ask, and fails if a prompt's expected skill does not rank first. It matches words (BM25), not meaning, so it catches a description that has lost its words or that collides with another skill's. Whether a prompt should fire no skill at all needs a model, so that question belongs to the paid evals. Needs Python 3.8+ and git, nothing else. It takes about 8 seconds on Windows.
+The suite also includes a free router. It ranks the skill descriptions against [tests/router/cases.tsv](tests/router/cases.tsv), a table of prompts written the way people ask, and fails if a prompt's expected skill does not rank first. It matches words (BM25), not meaning, so it catches a description that has lost its words or that collides with another skill's. Whether a prompt should fire no skill at all needs a model, so that question belongs to the paid evals. Needs Python 3.8+ and git, nothing else. The whole suite takes about 2.5 minutes on Windows, most of it in the parallel-sessions tests, which build real git repositories and worktrees.
 
 ### Evals: does the team actually do what it says?
 

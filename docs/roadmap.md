@@ -1,14 +1,14 @@
 # DevTeam roadmap
 
 ## Current state
-2026-11-20. Plugin 2.4.0, pushed to `main` and installed on this PC. Milestone **M1** has 13 slices; 1–4 are done and released.
+2026-12-03. Plugin 2.4.0 is on `main`. Slice 14 (parallel sessions) is done on branch `feat/parallel-sessions`: committed locally, not merged, not pushed, no version bump yet. M1 slices 1-4 and 14 are done.
 
 Pending that needs the user:
-- Restart Claude Code so 2.4.0 loads, then watch the first live config-guard prompt (edit an existing `.eslintrc*` in any project) and the first live money-gate prompt. Neither hook has been seen in a live session yet.
-- `/feature` Stage 7 (the retro check) has still not run live: the session that built slice 4 had loaded the 2.2.0 skill. The next `/feature` run after a restart is its first live use.
-- Slice 2 edited five skill descriptions (adopt, adr, debug, project, tdd). The 2026-10-08 eval baseline is no longer directly comparable for those five. A paid eval re-run (slice 11) needs its own approval with the cost stated. Slice 11 should also reword the `/retro` description, which still lists a CLAUDE.md rule first (see `docs/specs/retro-that-runs.md`).
+- Review `feat/parallel-sessions`, then merge it, bump the version, and reinstall the plugin. Restart Claude Code so the `peers` hook loads. Re-copy `CLAUDE.template.md` into `~/.claude/CLAUDE.md`, because criterion 15 changed its parallelism section.
+- First live test of parallel sessions: open two sessions on one project and ask each for a different roadmap item. Watch for the `DevTeam peer:` line, the claim, the move to worktrees, the messages, and the locked merge. Check that the `SessionEnd` hook removes the record when a session closes. None of these have run in a real session yet. The end-to-end check ran as shell commands on a scratch repo.
+- Unchanged from before: the first live config-guard and money-gate prompts, and the first live `/feature` Stage 7, are still unobserved. The slice 11 eval re-run still needs a cost approval.
 
-Next action: slice 14 (parallel sessions), on branch `feat/parallel-sessions`. Stage 0 spec written (`docs/specs/parallel-sessions.md`), awaiting the user's approval of the acceptance criteria. Slice 5 follows.
+Next action: slice 5 (skill content).
 
 ## M1 — Close the gaps found in the 12-repo comparison
 Source: the 2026-11-20 comparison of DevTeam against 12 agent/skill repos (superpowers, mattpocock/skills, compound-engineering, ECC, gstack, wshobson/agents, anthropics/skills, addyosmani/agent-skills, taste-skill, cloudflare/security-audit-skill, caveman, Claude-BugHunter). The user approved every slice below.
@@ -26,7 +26,7 @@ Source: the 2026-11-20 comparison of DevTeam against 12 agent/skill repos (super
 - [ ] 11. **Eval cases.** Sharpen debug, hygiene and retro so the base model fails them; should-stay-quiet pairs; Plain-style case with a control prompt and fidelity checks; a `/project` case; a script that flags Δ=0 cases. Writing is free; running needs approval.
 - [ ] 12. **Browser design gate for `/edge`** (taste, L). Comparison item #29.
 - [ ] 13. **Copy-lint script for `/edge`** (taste, M). Comparison item #30.
-- [ ] 14. **Parallel sessions** (built before slice 5, by user decision 2026-12-03). Two user-opened sessions on one project find each other through a per-clone registry in the git common dir, claim slices atomically, decide parallel or advise against (user can override), work in separate worktrees, merge one at a time under a lock, and prune their own leftovers. Spec: `docs/specs/parallel-sessions.md`.
+- [x] 14. **Parallel sessions** (built before slice 5, by user decision 2026-12-03). Two user-opened sessions on one project find each other through a per-clone registry in the git common dir, claim slices atomically, decide parallel or advise against (user can override), work in separate worktrees, merge one at a time under a lock, and prune their own leftovers. Spec: `docs/specs/parallel-sessions.md`.
 
 Deferred, with reasons recorded in the comparison: autonomous plan executor (needs an ADR, ~15x tokens).
 
@@ -39,3 +39,4 @@ Slices 12 and 13 were first deferred because `/edge` showed 0 calls in the 2026-
 - 2026-11-20: slice 3 done. `/feature` gains Stage 7, an inline retro check after the commit that prints one `Retro:` line when nothing clears the bar. `/retro` gains the durable-lesson bar and the cheapest-form ladder (test, local hook or lint gate, skill edit, CLAUDE.md line). 30 pins in `tests/test_retro_contract.py`; full suite 132 of 132. New eval `retro-prefers-check-over-prose`, written, not run. /code-review found 2 important defects (a failed rule was screened out by the bar; recurrence across slices was invisible), both fixed test-first; 3 findings declined with reasons in the spec.
 - 2026-11-20: slice 3's retro check proposed one fix and the user approved it: the encoding self-check now flags control characters (C0 except tab, LF, CR, plus DEL), after two decoded backspaces got into slice 3's files. Released as 2.3.0.
 - 2026-11-20: slice 4 done. `hooks/config-guard.sh` plus three `config-guard*.awk` files, registered beside the money gate. User decisions: ask, never deny; new config files pass; shared files (`package.json`, `pyproject.toml`, `setup.cfg`, `Cargo.toml`, `tsconfig`) ask only when their tool-config lines change; shell writes count. test-guardian PRE failed the first suite (19 findings), passed the second. Two /code-review rounds found 13 important defects (UTF-8 cut, quoted separators, redirects, SKIP/HUSKY forms, apostrophes in comments, and others), all fixed test-first. Suite: 151 of 151 self-tests, 237 of 237 money-gate cases. Ordinary calls add about 6 ms to `sh` start-up. Details: `docs/specs/config-guard.md`.
+- 2026-12-03: slice 14 done (parallel sessions), on branch `feat/parallel-sessions`. It adds `hooks/devteam-session.sh` (register, claim, lock, prune), `hooks/peers.sh` with `peers-lib.sh` (presence line, heartbeat, peer guard, SessionEnd cleanup), the `/feature` Peers step with `skills/feature/parallel.md`, a `/hygiene` leftovers check, and the CLAUDE.template carve-out. User decisions: adaptive split, a worktree per session, each session merges under a lock, and cleanup is required. test-guardian PRE failed the first suite (1 critical, 16 gaps), and all were fixed. One /code-review round found 6 important defects and 3 nits, all fixed test-first, plus 1 finding rejected. Suite: 247 of 247 self-tests and 237 of 237 money-gate cases. The hook adds 2-7 ms. Details: `docs/specs/parallel-sessions.md`.

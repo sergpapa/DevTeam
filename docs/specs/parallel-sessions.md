@@ -84,6 +84,12 @@ What already exists: `ListAgents` names the local peer sessions (not their folde
     - `<reason>` is `unmerged`, `uncommitted changes`, or `no commits yet`.
     - `no commits yet` covers a worktree on a branch that never had a commit of its own (its reflog has one entry). Such a branch is an ancestor of main the moment it is created, so ancestry alone would delete a peer's new worktree before it registers. Found in Stage 3, 2026-12-03.
     - "Merged" means the branch is an ancestor of the main branch. The branch is then deleted even when the caller's own HEAD is elsewhere, which `git branch -d` would refuse.
+12a. Added after /code-review, 2026-12-03:
+    - A `SessionEnd` hook removes the closing session's record, its claims and its merge lock, so the next session sees no ghost peer.
+    - `prune` protects every `slice/*` branch named by a record still on disk (live or idle), and `slice/<slug>` for every claim, so an open session's worktree is never removed under it.
+    - A claim or lock directory with no owner is removed once it is over 2 minutes old by the real clock. That is a session that died between `mkdir` and writing its owner file.
+    - A record that exists but cannot be read (mid-rewrite) counts as held.
+    - Hooks rewrite heartbeats through a temp file and `mv`.
 13. `prune` runs automatically on `register`, `claim` and `lock`, and after every merge. It is silent when there is nothing to remove.
 14. `/hygiene` gains a check that runs `prune` and reports anything kept. When the registry is empty, no worktrees are listed beyond the main one, and no `slice/*` branches exist, it reports one line.
 
@@ -99,3 +105,30 @@ What already exists: `ListAgents` names the local peer sessions (not their folde
 - Hook payloads carry `session_id` and `cwd` for `SessionStart`, `UserPromptSubmit` and `PreToolUse`.
 - A skill can address the helper script by a path that resolves in an installed plugin (`${CLAUDE_PLUGIN_ROOT}`, or the skill's own directory). If neither resolves, the script moves under `hooks/` and the skill tells the session to locate it from the hook's printed line.
 - `git rev-parse --git-common-dir` gives the same folder from every worktree on Windows Git Bash.
+
+## Slice record (2026-12-03)
+- **Stage 2.** test-guardian PRE: FAIL.
+  - 1 critical finding: the `kept:` regex expected a branch name where the spec prints the worktree path.
+  - 16 gaps, among them no race test for claim and lock, heartbeat events untested, relative guard paths only tested on the silent side, hostile inputs missing, and loose contract regexes.
+  - All were fixed. The suite grew from 75 to 85 tests, all red for the right reason, and test-guardian was not re-run.
+- **Stage 3.** Two defects were found by the tests:
+  - `prune` and the liveness check overwrote the variables holding the session's own record, so a `claim` could rewrite the record under another session's name.
+  - A fresh `slice/*` branch counts as merged by ancestry, so `prune` deleted a peer's new worktree. This added the `no commits yet` reason.
+- **Stage 4.** An end-to-end shell run on a scratch repo covered 2 sessions: register, refused claim, guard ask, worktrees, presence line, two merges under the lock, and prune 25 h later. All steps behaved as specified.
+- **Stage 5.** No test file changed after the red commit, so test-guardian POST was skipped. There is no UI, so no design review. /code-review (medium) found 10 items, recorded under criterion 12a and in the merge step. 9 were fixed with 11 regression tests in `tests/test_peers_review.py`; 8 were red before the fix.
+  - Important: an idle session's worktree was pruned under it.
+  - Important: the ff-merge could land on whatever branch the main checkout had.
+  - Important: an in-place heartbeat rewrite opened a window for claim theft.
+  - Important: a branch rename defeated the `no commits yet` check.
+  - Important: there was no SessionEnd cleanup, so ghost peers lingered for 30 minutes.
+  - Important: a crashed `mkdir` left an ownerless claim forever.
+  - Nit: an unescaped sed lookup.
+  - Nit: a dead variable.
+  - Nit: a stale README.
+- **Rejected (1).** "O(n²) stdin read on large Write payloads." Claude Code sends the hook payload as one JSON line, with newlines in content escaped, so the read loop runs once.
+- **Known limits.**
+  - A takeover of a dead holder's claim by two sessions at the same moment is best-effort: rename, check, restore.
+  - Peers on other machines or in cloud sessions are not seen.
+  - Without ListAgents a session cannot be messaged.
+  - The ownerless-claim cleanup uses the real clock, not `DEVTEAM_NOW`.
+
