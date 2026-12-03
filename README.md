@@ -195,6 +195,18 @@ They catch what `validate` lets through. A skill whose frontmatter Claude Code c
 
 The suite also includes a free router. It ranks the skill descriptions against [tests/router/cases.tsv](tests/router/cases.tsv), a table of prompts written the way people ask, and fails if a prompt's expected skill does not rank first. It matches words (BM25), not meaning, so it catches a description that has lost its words or that collides with another skill's. Whether a prompt should fire no skill at all needs a model, so that question belongs to the paid evals. Needs Python 3.8+ and git, nothing else. The whole suite takes about 2.5 minutes on Windows, most of it in the parallel-sessions tests, which build real git repositories and worktrees.
 
+### Usage: what each piece costs in real use (free)
+
+`scripts/usage.py` reads your local transcripts (`~/.claude/projects`) and reports, per DevTeam skill, agent and hook, how often it fired over the last 30 days and what it cost in tokens, list-price dollars and time. It makes no model call and no network call. Dollars come from prices it solves out of Claude Code's own `cost-state` records, not from a typed price table.
+
+```
+python scripts/usage.py count --replay-route-hint --time-hooks --label pc1 --out docs/usage
+python scripts/usage.py report docs/usage/*.json
+python scripts/usage.py runs devteam:debug
+```
+
+`count` writes an aggregate snapshot per machine. It holds no prompt text, path, project, session or hostname, so it is safe to commit. `--replay-route-hint` sends every real prompt from the window through `hooks/route-hint.sh` in a sandbox, and `--time-hooks` times every registered hook on this machine. `report` merges the machines' snapshots. `runs` lists the sessions that ran one skill, for reading by hand, and prints transcript paths, so it never writes a file. The findings live in [docs/ledger.md](docs/ledger.md). A count over 30 days of transcripts takes about 3 minutes on Windows.
+
 ### Evals: does the team actually do what it says?
 
 [evals/](evals/) holds at least one eval case per skill, runnable with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). Each case is a prompt phrased the way a user would type it (never naming the skill) plus graders: a free `tool_used` check that the right skill fired, and a `regex` or `llm` check on the reply — for example that `/feature` stops at acceptance criteria and one batch of questions instead of writing code, that `/debug` reproduces before it patches, that `/hygiene` finds the committed `.env`.

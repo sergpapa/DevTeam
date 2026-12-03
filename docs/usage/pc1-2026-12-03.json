@@ -1,0 +1,514 @@
+{
+ "activity": {
+  "projects": 17,
+  "prompts": 940,
+  "sessions": 232,
+  "tool_calls": {
+   "Agent": 334,
+   "Artifact": 10,
+   "AskUserQuestion": 360,
+   "Bash": 19125,
+   "Edit": 4352,
+   "EnterWorktree": 4,
+   "ExitWorktree": 2,
+   "Glob": 55,
+   "Grep": 985,
+   "ListAgents": 19,
+   "Monitor": 20,
+   "PowerShell": 849,
+   "Read": 3250,
+   "ReportFindings": 9,
+   "ScheduleWakeup": 31,
+   "SendMessage": 56,
+   "Skill": 353,
+   "SubagentHandback": 350,
+   "TaskStop": 85,
+   "ToolSearch": 151,
+   "WebFetch": 551,
+   "WebSearch": 322,
+   "Workflow": 1,
+   "Write": 2253,
+   "other": 190
+  }
+ },
+ "agents": {
+  "Explore": {
+   "minutes_median": 4.157,
+   "minutes_total": 8.315,
+   "runs": 2,
+   "tokens": {
+    "cache_read": 5814020,
+    "cache_write": 227257,
+    "input": 144,
+    "output": 40674,
+    "usd": 3.113145
+   },
+   "usd_median": 1.556573
+  },
+  "devteam:architect": {
+   "minutes_median": 10.583,
+   "minutes_total": 21.165,
+   "runs": 2,
+   "tokens": {
+    "cache_read": 6164044,
+    "cache_write": 339524,
+    "input": 120,
+    "output": 114987,
+    "usd": 5.230649
+   },
+   "usd_median": 2.615324
+  },
+  "devteam:design-reviewer": {
+   "minutes_median": 0.513,
+   "minutes_total": 28.603,
+   "runs": 46,
+   "tokens": {
+    "cache_read": 6480350,
+    "cache_write": 2400656,
+    "input": 422,
+    "output": 180530,
+    "usd": 8.455819
+   },
+   "usd_median": 0.157757
+  },
+  "devteam:refuter": {
+   "minutes_median": 0.847,
+   "minutes_total": 7.758,
+   "runs": 5,
+   "tokens": {
+    "cache_read": 1225854,
+    "cache_write": 315654,
+    "input": 58,
+    "output": 26027,
+    "usd": 1.172106
+   },
+   "usd_median": 0.247537
+  },
+  "devteam:test-guardian": {
+   "minutes_median": 1.536,
+   "minutes_total": 539.127,
+   "runs": 199,
+   "tokens": {
+    "cache_read": 71822284,
+    "cache_write": 14874564,
+    "input": 2992,
+    "output": 2085953,
+    "usd": 65.234152
+   },
+   "usd_median": 0.301076
+  },
+  "general-purpose": {
+   "minutes_median": 2.611,
+   "minutes_total": 408.505,
+   "runs": 75,
+   "tokens": {
+    "cache_read": 143361241,
+    "cache_write": 8846706,
+    "input": 2406,
+    "output": 1247911,
+    "usd": 72.919507
+   },
+   "usd_median": 0.447435
+  },
+  "other": {
+   "minutes_median": 2.125,
+   "minutes_total": 410.201,
+   "runs": 145,
+   "tokens": {
+    "cache_read": 164113648,
+    "cache_write": 16602662,
+    "input": 3424,
+    "output": 1621154,
+    "usd": 148.272816
+   },
+   "usd_median": 0.952902
+  },
+  "web-fetch": {
+   "minutes_median": 0.478,
+   "minutes_total": 4.095,
+   "runs": 5,
+   "tokens": {
+    "cache_read": 646725,
+    "cache_write": 357707,
+    "input": 42,
+    "output": 43901,
+    "usd": 0.0
+   },
+   "usd_median": 0.0
+  }
+ },
+ "hook_timing": {
+  "baseline_ms": 19.5,
+  "runs": [
+   {
+    "event": "SessionStart",
+    "failures": 0,
+    "matcher": null,
+    "ms_median": 57.5,
+    "script": "peers.sh",
+    "tool": null
+   },
+   {
+    "event": "SessionEnd",
+    "failures": 0,
+    "matcher": null,
+    "ms_median": 51.1,
+    "script": "peers.sh",
+    "tool": null
+   },
+   {
+    "event": "UserPromptSubmit",
+    "failures": 0,
+    "matcher": null,
+    "ms_median": 54.9,
+    "script": "peers.sh",
+    "tool": null
+   },
+   {
+    "event": "UserPromptSubmit",
+    "failures": 0,
+    "matcher": null,
+    "ms_median": 110.6,
+    "script": "route-hint.sh",
+    "tool": null
+   },
+   {
+    "event": "PreToolUse",
+    "failures": 0,
+    "matcher": "Bash|PowerShell|Write|Edit|MultiEdit",
+    "ms_median": 49.6,
+    "script": "peers.sh",
+    "tool": "Bash"
+   },
+   {
+    "event": "PreToolUse",
+    "failures": 0,
+    "matcher": "Bash|PowerShell|Write|Edit|MultiEdit",
+    "ms_median": 52.5,
+    "script": "peers.sh",
+    "tool": "Edit"
+   },
+   {
+    "event": "PreToolUse",
+    "failures": 0,
+    "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit",
+    "ms_median": 78.7,
+    "script": "money-gate.sh",
+    "tool": "Bash"
+   },
+   {
+    "event": "PreToolUse",
+    "failures": 0,
+    "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit",
+    "ms_median": 78.3,
+    "script": "money-gate.sh",
+    "tool": "Edit"
+   },
+   {
+    "event": "PreToolUse",
+    "failures": 0,
+    "matcher": "Bash|PowerShell|Write|Edit|MultiEdit",
+    "ms_median": 50.4,
+    "script": "config-guard.sh",
+    "tool": "Bash"
+   },
+   {
+    "event": "PreToolUse",
+    "failures": 0,
+    "matcher": "Bash|PowerShell|Write|Edit|MultiEdit",
+    "ms_median": 54.6,
+    "script": "config-guard.sh",
+    "tool": "Edit"
+   }
+  ]
+ },
+ "hooks_logged": {
+  "config-guard.sh": {
+   "cancelled": 0,
+   "error": 0,
+   "ms_max": 292,
+   "ms_median": 139,
+   "ms_p90": 292,
+   "success": 3
+  },
+  "money-gate.sh": {
+   "cancelled": 80,
+   "error": 0,
+   "ms_max": 17111,
+   "ms_median": 578.0,
+   "ms_p90": 13051,
+   "success": 228
+  },
+  "other": {
+   "cancelled": 0,
+   "error": 8,
+   "ms_max": 161,
+   "ms_median": 115.0,
+   "ms_p90": 161,
+   "success": 0
+  }
+ },
+ "label": "pc1",
+ "peers_overlap": {
+  "prompts_with_live_peer": 534,
+  "sessions_with_live_peer": 194
+ },
+ "prices": {
+  "claude-fable-5-2": {
+   "cache_read": 0.20001,
+   "cache_write_1h": 15.999087,
+   "cache_write_5m": 9.998581,
+   "input": 8.694765,
+   "output": 39.998801
+  },
+  "claude-opus-5-5": {
+   "cache_read": 0.2,
+   "cache_write_1h": 8.0,
+   "cache_write_5m": 5.0,
+   "input": 4.0,
+   "output": 20.0
+  },
+  "claude-sonnet-5-5": {
+   "cache_read": 0.1,
+   "cache_write_1h": 4.0,
+   "cache_write_5m": 2.5,
+   "input": 2.0,
+   "output": 10.0
+  }
+ },
+ "route_hint_replay": {
+  "hints": {
+   "retro": {
+    "hints": 1,
+    "used_anyway": 0
+   }
+  },
+  "ms_per_prompt": 73.2,
+  "prompts": 940,
+  "slash": 0,
+  "timeouts": 0
+ },
+ "schema": 1,
+ "skills": {
+  "code-review": {
+   "active_minutes": 23.819,
+   "calls": 150,
+   "main": {
+    "cache_read": 10154728,
+    "cache_write": 89759,
+    "input": 80,
+    "output": 52302,
+    "usd": 3.795378
+   },
+   "projects": 8,
+   "sessions": 98,
+   "subagents": {
+    "cache_read": 164962702,
+    "cache_write": 16772129,
+    "input": 3450,
+    "output": 1631255,
+    "usd": 148.882451
+   },
+   "turns": 1760
+  },
+  "devteam:adr": {
+   "active_minutes": 93.093,
+   "calls": 17,
+   "main": {
+    "cache_read": 66719381,
+    "cache_write": 684552,
+    "input": 604,
+    "output": 457143,
+    "usd": 27.965568
+   },
+   "projects": 5,
+   "sessions": 17,
+   "subagents": {
+    "cache_read": 2364467,
+    "cache_write": 437120,
+    "input": 102,
+    "output": 102933,
+    "usd": 2.358781
+   },
+   "turns": 336
+  },
+  "devteam:debug": {
+   "active_minutes": 47.599,
+   "calls": 4,
+   "main": {
+    "cache_read": 21487339,
+    "cache_write": 224561,
+    "input": 250,
+    "output": 110591,
+    "usd": 8.306776
+   },
+   "projects": 3,
+   "sessions": 4,
+   "subagents": {
+    "cache_read": 0,
+    "cache_write": 0,
+    "input": 0,
+    "output": 0,
+    "usd": 0.0
+   },
+   "turns": 121
+  },
+  "devteam:discover": {
+   "active_minutes": 3.417,
+   "calls": 1,
+   "main": {
+    "cache_read": 1149429,
+    "cache_write": 20393,
+    "input": 24,
+    "output": 12000,
+    "usd": 0.633126
+   },
+   "projects": 1,
+   "sessions": 1,
+   "subagents": {
+    "cache_read": 0,
+    "cache_write": 0,
+    "input": 0,
+    "output": 0,
+    "usd": 0.0
+   },
+   "turns": 6
+  },
+  "devteam:feature": {
+   "active_minutes": 1840.857,
+   "calls": 115,
+   "main": {
+    "cache_read": 1063739761,
+    "cache_write": 12753190,
+    "input": 9142,
+    "output": 6084634,
+    "usd": 440.521589
+   },
+   "projects": 9,
+   "sessions": 98,
+   "subagents": {
+    "cache_read": 48120316,
+    "cache_write": 8229675,
+    "input": 1682,
+    "output": 1301332,
+    "usd": 41.312824
+   },
+   "turns": 5289
+  },
+  "devteam:hygiene": {
+   "active_minutes": 136.583,
+   "calls": 45,
+   "main": {
+    "cache_read": 142522609,
+    "cache_write": 512612,
+    "input": 876,
+    "output": 308420,
+    "usd": 38.777322
+   },
+   "projects": 8,
+   "sessions": 45,
+   "subagents": {
+    "cache_read": 31208,
+    "cache_write": 21383,
+    "input": 6,
+    "output": 3186,
+    "usd": 0.08845
+   },
+   "turns": 394
+  },
+  "devteam:project": {
+   "active_minutes": 0.0,
+   "calls": 1,
+   "main": {
+    "cache_read": 179364,
+    "cache_write": 3607,
+    "input": 4,
+    "output": 466,
+    "usd": 0.074065
+   },
+   "projects": 1,
+   "sessions": 1,
+   "subagents": {
+    "cache_read": 0,
+    "cache_write": 0,
+    "input": 0,
+    "output": 0,
+    "usd": 0.0
+   },
+   "turns": 1
+  },
+  "devteam:retro": {
+   "active_minutes": 10.704,
+   "calls": 5,
+   "main": {
+    "cache_read": 8453326,
+    "cache_write": 28636,
+    "input": 46,
+    "output": 17186,
+    "usd": 2.263657
+   },
+   "projects": 4,
+   "sessions": 5,
+   "subagents": {
+    "cache_read": 0,
+    "cache_write": 0,
+    "input": 0,
+    "output": 0,
+    "usd": 0.0
+   },
+   "turns": 18
+  },
+  "devteam:tdd": {
+   "active_minutes": 60.305,
+   "calls": 6,
+   "main": {
+    "cache_read": 29498134,
+    "cache_write": 432797,
+    "input": 304,
+    "output": 293832,
+    "usd": 17.374751
+   },
+   "projects": 4,
+   "sessions": 6,
+   "subagents": {
+    "cache_read": 1011293,
+    "cache_write": 273064,
+    "input": 68,
+    "output": 61889,
+    "usd": 1.402815
+   },
+   "turns": 179
+  },
+  "other": {
+   "active_minutes": 36.647,
+   "calls": 9,
+   "main": {
+    "cache_read": 35130697,
+    "cache_write": 421556,
+    "input": 306,
+    "output": 124015,
+    "usd": 12.880111
+   },
+   "projects": 3,
+   "sessions": 8,
+   "subagents": {
+    "cache_read": 9021845,
+    "cache_write": 368673,
+    "input": 126,
+    "output": 46510,
+    "usd": 2.289219
+   },
+   "turns": 201
+  }
+ },
+ "skipped_lines": 0,
+ "unpriced_models": [
+  "claude-haiku-5-5",
+  "claude-opus-4-8"
+ ],
+ "window": {
+  "days": 30,
+  "end": "2026-12-03T14:08:19+00:00",
+  "start": "2026-11-03T14:08:19+00:00"
+ }
+}
