@@ -94,6 +94,12 @@ class Protocol(unittest.TestCase):
         self.assertNotIn(-1, places, dict(zip(order, places)))
         self.assertEqual(places, sorted(places), dict(zip(order, places)))
 
+    def test_main_checkout_branch_is_checked_before_the_fast_forward(self):
+        m = self.sec(r"^Merge")
+        self.assertNotEqual(pos(m, r"symbolic-ref"), -1)
+        self.assertLess(pos(m, r"symbolic-ref"), pos(m, r"--ff-only"))
+        self.assertTrue(sentence_with(m, r"symbolic-ref", r"main branch", r"stop"))
+
     def test_red_suite_releases_lock_and_never_merges(self):
         m = self.sec(r"^Merge")
         s = sentence_with(m, r"(fail|red)", r"unlock", r"stop")
