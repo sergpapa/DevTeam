@@ -18,14 +18,14 @@ Sources for this shape: Anthropic's [Building effective agents](https://www.anth
 |---|---|---|---|---|
 | main session | — | your choice | Orchestrates, implements front + back, writes tests | always |
 | `architect` | agent | inherit | Requirements → stack, structure, data model, contracts, ADR drafts | project kickoff / structural features |
-| `test-guardian` | agent | sonnet | Audits tests: fail-first, spec coverage, tautologies (PRE); weakened tests, gamed implementations (POST) | Stage 2 of `/feature`, then Stage 5 only if the tests moved during implementation |
+| `test-guardian` | agent | sonnet | Audits tests: fail-first, spec coverage, tautologies (PRE); weakened tests, gamed implementations, added suppressions and skips, deleted tests, a lower test count (POST) | Stage 2 of `/feature`, then Stage 5 only if the tests moved or an added code line carries a suppression or skip marker |
 | `design-reviewer` | agent | sonnet | Visual consistency, UX heuristics, responsiveness, accessibility — from screenshots at 375/768/1440; reports responsiveness as unverified if it cannot render the app | after UI changes |
 | `/project` | skill | — | System-level pipeline: discovery → architecture → walking skeleton → roadmap → build loop; resumes from `docs/roadmap.md` in any new chat | new app/system, or resuming one |
-| `/discover` | skill | — | Requirements discovery: interrogate the idea, research the landscape, write `docs/brief.md` | project conception / fuzzy scope |
+| `/discover` | skill | — | Requirements discovery: interrogate the idea, research the landscape, write `docs/brief.md`, including the Terms later stages name things with | project conception / fuzzy scope |
 | `/adopt` | skill | — | Onboard an existing codebase: survey the code, reconstruct brief/ADRs/roadmap with an honest baseline, queue fixes as roadmap slices | existing project without `docs/` state files |
 | `/feature` | skill | — | The pipeline: scope → architecture → red → green → verify → review → hygiene → retro check | any non-trivial feature |
-| `/tdd` | skill | — | How to write tests that catch bugs, not tests that pass | whenever writing tests |
-| `/debug` | skill | — | Systematic debugging: reproduce → isolate the root cause → fix the cause → prove it with a regression test | behavior is wrong and the cause isn't obvious |
+| `/tdd` | skill | — | How to write tests that catch bugs, not tests that pass; characterization tests with a sabotage check for legacy code; a rationalization table | whenever writing tests |
+| `/debug` | skill | — | Systematic debugging: build a failing loop → isolate the root cause (including the layer-ordering trap) → fix the cause → prove it with a regression test | behavior is wrong and the cause isn't obvious |
 | `/retro` | skill | — | Self-improvement loop: turn a lesson that clears the bar into the cheapest durable fix (test, then hook, then skill, then CLAUDE.md) | `/feature` runs the check at the end of every slice; also when a correction keeps recurring |
 | `/adr` | skill | — | Record decisions in `docs/adr/` | any stack/structure decision |
 | `/hygiene` | skill | — | File placement/size, dead code, gitignore, secrets, doc freshness | before committing |
@@ -141,7 +141,7 @@ If Graphify isn't installed, everything degrades gracefully to the grep-first ru
 - Skip pipeline stages that don't apply; `/feature` says to announce skips.
 - Small fixes bypass the pipeline entirely (CLAUDE.md says so).
 - Reviewer agents run on Sonnet; only the architect inherits your (likely bigger) main model, and it runs rarely.
-- Review depth scales to blast radius, not to how hard the slice felt: `/code-review` always runs, test-guardian POST only if the test files changed after PRE, design-reviewer only if something user-facing did. Whatever does run, launch in parallel — one round-trip instead of three.
+- Review depth scales to blast radius, not to how hard the slice felt: `/code-review` always runs, test-guardian POST only if the test files changed after PRE or an added code line carries a suppression or skip marker, design-reviewer only if something user-facing did. Whatever does run, launch in parallel — one round-trip instead of three.
 - Grunt work gets offloaded to cheap models: CLAUDE.md instructs the main session to spawn Haiku/Sonnet subagents for token-heavy mechanical work (scaffolding, bulk edits, running test suites) instead of burning top-model tokens on it. Judgment work never gets delegated — a cold subagent can't be trusted with decisions.
 - On larger codebases, the Graphify graph (section above) replaces exploratory reads — one query instead of N file reads, and cold-start agents orient in one round-trip.
 - Parallelism stays opt-in: CLAUDE.md only permits fanning out to subagents/worktrees for work that's independent, large, and mechanical-or-read-heavy — a normal slice stays in the main session, where context is free.

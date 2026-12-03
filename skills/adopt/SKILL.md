@@ -29,10 +29,10 @@ Ask only what the code cannot answer, in ONE batch:
 
 ## Stage 3 — Reconstruct the state files
 
-- **`docs/brief.md`** — the `/discover` format, written retroactively from code + interview. Mark it: `> Reconstructed from existing code on <date> — describes what IS, plus the owner's stated direction.` Skip the landscape research unless the owner is questioning direction.
+- **`docs/brief.md`** — the `/discover` format, written retroactively from code + interview. Mark it: `> Reconstructed from existing code on <date> — describes what IS, plus the owner's stated direction.` Skip the landscape research unless the owner is questioning direction. Build its Terms from the code's identifiers (class, table, and route names) and the owner's words in the interview. Flag each place where the code and the owner use different words for one thing, and ask which one wins.
 - **`docs/adr/`** — one retroactive ADR per standing decision a future reader would question (stack, data model, auth approach, hosting). Status: `Accepted (retroactive)`. Record the apparent rationale; where you're guessing, say so. Don't paper the walls — 3–6 ADRs is typical.
 - **`docs/roadmap.md`** — the `/project` format. **Current state** is the Stage 1 baseline, stated honestly ("tests: 12 pass / 3 fail", "no CI", "core workflow works in manual run"). Then:
-  - **Milestone 0 — Stabilize** (only if needed): whatever blocks the TDD pipeline, as slices — stand up test runner, pin down the core workflow with characterization tests, fix the build, `/hygiene` findings, secrets out of the repo. If the owner wants a refactor, the characterization tests are non-negotiable Milestone 0 items: they pin current behavior before anything moves.
+  - **Milestone 0 — Stabilize** (only if needed): whatever blocks the TDD pipeline, as slices — stand up test runner, pin down the core workflow with characterization tests, fix the build, `/hygiene` findings, secrets out of the repo. If the owner wants a refactor, the characterization tests are non-negotiable Milestone 0 items: they pin current behavior before anything moves. Write them by `/tdd`'s characterization-first strategy, sabotage check included, starting with the core workflow.
   - **Milestone 1+**: the owner's actual goals, sliced per the roadmap rules (one `/feature` run each, shippable after each, riskiest first).
 
 ## Stage 4 — Handoff

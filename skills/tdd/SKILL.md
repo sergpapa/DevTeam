@@ -23,6 +23,11 @@ Run these three checks yourself before you launch test-guardian PRE. Its first v
 ## The immutability rule
 During implementation, tests are read-only. If a test seems wrong, stop and surface it to the user with your reasoning — never adjust, loosen, skip, or delete it to get to green. (Refactoring tests is allowed later, as its own reviewed step, never mixed into an implementation change.)
 
+## Legacy code: characterize first
+Before changing code that has no tests, write characterization tests that pin what it does today. Drive them at the outermost seam that is cheap to drive (the CLI, the HTTP route, or the public function a caller uses), so they survive the refactor they exist to protect. Behavior that looks wrong is pinned as it is and recorded in the spec or roadmap as a finding, not fixed, because the point is to know what happens now before anything moves.
+
+Characterization tests pass on their first run, so the red rule's proof is the sabotage check instead. For each test or small group, break the pinned behavior in the code on purpose, run the test, watch it fail, then revert the sabotage. A characterization test that stays green under sabotage pins nothing and gets rewritten. Changing a pinned behavior later is its own step, with the user's approval, because it edits a test (the immutability rule).
+
 ## Writing tests that catch bugs
 - **Test behavior, not implementation**: assert on inputs → observable outputs/effects. Don't assert private state, call order, or call counts when a behavioral assertion exists — those tests break on refactors and pass on bugs.
 - **Derive cases from the spec, then add hostile ones**: for each acceptance criterion, the happy path, boundaries (empty, zero, one, max, unicode, very long), invalid input, and error paths for anything that does I/O.
@@ -40,3 +45,15 @@ TDD fits logic, APIs, data transformations, and state machines. It fits explorat
 - **Touch targets ≥ 44px** on interactive elements at mobile width.
 
 These belong in tests rather than in review because they are the parts that silently regress: the design-reviewer only runs on slices that touch UI, so without an assertion a later back-end slice can break the mobile layout with nothing watching. They need a real layout engine — Playwright or equivalent against the running app, using the screenshot/browser harness from `/project` Stage 2 — since JSDOM reports zero for every dimension and will pass all three vacuously (see the red rule).
+
+## Rationalizations
+Each of these has shipped a suite that passed and caught nothing.
+
+| Excuse | Reality |
+|---|---|
+| It's too simple to test. | Simple code is where a wrong comparison or an off-by-one hides, and the test costs a minute. If it really is trivial, the test is trivial too. |
+| I'll write the tests after the code. | Tests written after the code check what the code does, not what the spec says. They pass on the first run and catch nothing. |
+| This test looks wrong, so I'll adjust it to match. | Adjusting a test to fit the code turns the spec into a copy of the bug. Stop and show the user why it looks wrong; the immutability rule applies. |
+| It already passes, so it's fine. | A test that passes before the implementation exists cannot fail. Find out why before trusting it; see the red rule. |
+| I'll mock our own module to make the test fast. | A mocked module asserts the mock's own script. Use an in-memory fake or the real thing, and mock only the network, the clock, and third parties. |
+| The suite is green, so the feature works. | Green says the tests pass, not that they cover the criteria. Map each criterion to a test before calling it done. |

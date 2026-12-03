@@ -37,6 +37,9 @@ Who hurts, how, and what they do today.
 ## Core workflow
 The one path that must be excellent, as a numbered user journey.
 
+## Terms
+One line per domain term: **Term** — its meaning in this product. Avoid: the synonyms not to use for it.
+
 ## v1 scope
 **In:** …  **Later:** …  **Never:** … (with one-line reasons for Later/Never)
 
@@ -55,5 +58,7 @@ Links/names + which aspect of each to borrow.
 ## Open questions
 Anything unresolved that will need an answer before the relevant milestone.
 ```
+
+Fill Terms from the words the user used in the interview, picking one word per concept where they used two. Later stages use these Terms to name things: `/feature` writes criteria and test names with them, and the architect names modules and tables with them. One word per concept is what keeps the spec, the code, and the tests searchable for the same thing.
 
 Present the brief's key calls (scope fence, assumptions) to the user for a yes/no before handing off to the architect. The brief is the spec's parent: `/feature` specs and architect designs must trace back to it.
