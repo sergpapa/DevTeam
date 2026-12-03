@@ -37,3 +37,9 @@ Open the project in VS Code.
 What is the difference between a feature flag and a config value?
 Rename the feature branch to feat/login.
 Refactor this loop into a map call.
+Pick randomly from the list.
+Any idea for a better name?
+Run the tests first, then commit.
+This is the third time I asked, rename it.
+Fix the failing tests in checkout.
+Onboard the new user flow.
