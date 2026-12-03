@@ -14,6 +14,12 @@ Two shapes pass vacuously and are the usual offenders:
 - **Negative assertions** ("X did not happen", "no query fired") hold trivially while the code path doesn't exist yet. Lift the guard mid-test and prove the thing *does* happen, so the assertion has teeth.
 - **Shape checks** (`typeof x === 'function'`, "the prop exists") are satisfied by any implementation, including a wrong one. Assert that the effect lands where the app actually reads it.
 
+## The self-check before PRE
+Run these three checks yourself before you launch test-guardian PRE. Its first verdict has been FAIL in every DevTeam slice so far, for these same three reasons, and each FAIL costs a fix round plus a second look.
+- **Pair every silent case.** For each test asserting that nothing happens (no output, no prompt, no write), write a paired test on the same setup that asserts the thing does happen. Otherwise an implementation that does nothing passes it.
+- **Race anything atomic.** For each lock, claim, or create-if-absent, add a test that starts several processes at once, all racing for it, and asserts exactly one wins. A check-then-act implementation passes every sequential test.
+- **Feed it hostile input.** For each input the code parses, cover empty input, garbage that isn't the expected format, a quote or backslash, a space in a path or name, and `..` in anything that becomes a path.
+
 ## The immutability rule
 During implementation, tests are read-only. If a test seems wrong, stop and surface it to the user with your reasoning — never adjust, loosen, skip, or delete it to get to green. (Refactoring tests is allowed later, as its own reviewed step, never mixed into an implementation change.)
 
