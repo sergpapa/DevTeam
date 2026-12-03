@@ -8,7 +8,7 @@ Pending that needs the user:
 - `/feature` Stage 7 (the retro check) has still not run live: the session that built slice 4 had loaded the 2.2.0 skill. The next `/feature` run after a restart is its first live use.
 - Slice 2 edited five skill descriptions (adopt, adr, debug, project, tdd). The 2026-10-08 eval baseline is no longer directly comparable for those five. A paid eval re-run (slice 11) needs its own approval with the cost stated. Slice 11 should also reword the `/retro` description, which still lists a CLAUDE.md rule first (see `docs/specs/retro-that-runs.md`).
 
-Next action: slice 5 (skill content).
+Next action: slice 14 (parallel sessions), on branch `feat/parallel-sessions`. Stage 0 spec written (`docs/specs/parallel-sessions.md`), awaiting the user's approval of the acceptance criteria. Slice 5 follows.
 
 ## M1 — Close the gaps found in the 12-repo comparison
 Source: the 2026-11-20 comparison of DevTeam against 12 agent/skill repos (superpowers, mattpocock/skills, compound-engineering, ECC, gstack, wshobson/agents, anthropics/skills, addyosmani/agent-skills, taste-skill, cloudflare/security-audit-skill, caveman, Claude-BugHunter). The user approved every slice below.
@@ -26,6 +26,7 @@ Source: the 2026-11-20 comparison of DevTeam against 12 agent/skill repos (super
 - [ ] 11. **Eval cases.** Sharpen debug, hygiene and retro so the base model fails them; should-stay-quiet pairs; Plain-style case with a control prompt and fidelity checks; a `/project` case; a script that flags Δ=0 cases. Writing is free; running needs approval.
 - [ ] 12. **Browser design gate for `/edge`** (taste, L). Comparison item #29.
 - [ ] 13. **Copy-lint script for `/edge`** (taste, M). Comparison item #30.
+- [ ] 14. **Parallel sessions** (built before slice 5, by user decision 2026-12-03). Two user-opened sessions on one project find each other through a per-clone registry in the git common dir, claim slices atomically, decide parallel or advise against (user can override), work in separate worktrees, merge one at a time under a lock, and prune their own leftovers. Spec: `docs/specs/parallel-sessions.md`.
 
 Deferred, with reasons recorded in the comparison: autonomous plan executor (needs an ADR, ~15x tokens).
 
