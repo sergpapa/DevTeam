@@ -2,18 +2,12 @@
 
 Most of this slice is prose, so most pins hold one rule sentence with all its
 parts, as in test_retro_contract. The rationalization tables are parsed as
-tables. The Stage 5 marker grep is run for real in test_skill_content_grep.py,
-which reuses the Rules helper below.
+tables. The Stage 5 marker grep is run for real in test_skill_content_grep.py.
 """
 import re
 import unittest
 
-from test_retro_contract import Pins, read, sections, section, section_index
-
-# Words that reverse a rule. Narrower than NEGATION, so a rule that must say
-# "no tests" or "not by reading" can still be guarded against "never" and "don't".
-HARD_NEGATION = r"(?i)\b(never|don't|do not|doesn't|does not|shouldn't|should not|acceptable|ignore these)\b"
-
+from test_retro_contract import Pins, prose, read, sections, section, section_index
 
 def table(body):
     """(header, rows) of the first Markdown table in body, or (None, [])."""
@@ -44,20 +38,7 @@ def distinct_rows(patterns, excuses):
     return assign(0, frozenset())
 
 
-def prose(sentence):
-    """The sentence with code spans removed, so a marker like `pragma: no cover` is not read as a negation."""
-    return re.sub(r"`[^`]*`", "", sentence)
-
-
-class Rules(Pins):
-    def assertFirmRule(self, text, why, *patterns):
-        """A sentence holds every pattern and has no reversing word outside code spans."""
-        found = self.assertRule(text, why, *patterns)
-        self.assertNotRegex(prose(found), HARD_NEGATION, why + " (the rule sentence is reversed)")
-        return found
-
-
-class DiscoverTerms(Rules):
+class DiscoverTerms(Pins):
     """Criterion 1: the brief template has Terms, and later stages name things with them."""
 
     def setUp(self):
@@ -84,7 +65,7 @@ class DiscoverTerms(Rules):
                                 r"\bTerms\b", r"(later stages|/feature)", r"\b(name|use)")
 
 
-class AdoptTerms(Rules):
+class AdoptTerms(Pins):
     """Criterion 2: /adopt rebuilds Terms from identifiers and the interview."""
 
     def setUp(self):
@@ -99,7 +80,7 @@ class AdoptTerms(Rules):
                                 r"different words?", r"flag")
 
 
-class FeatureStage0(Rules):
+class FeatureStage0(Pins):
     """Criteria 3 and 4: Stage 0 uses Terms and names the slice's test seam."""
 
     def setUp(self):
@@ -126,7 +107,7 @@ class FeatureStage0(Rules):
                                 r"(network|browser)", r"nearest", r"end-to-end", r"Stage 4")
 
 
-class DebugLoop(Rules):
+class DebugLoop(Pins):
     """Criterion 5: /debug is built around a failing loop."""
 
     def setUp(self):
@@ -144,11 +125,11 @@ class DebugLoop(Rules):
                                 r"one command", r"seconds", r"fails? while the bug is present")
 
     def test_the_loop_comes_before_any_hypothesis(self):
-        self.assertFirmRule(self.phase1, "build the loop before any hypothesis",
+        self.assertRule(self.phase1, "build the loop before any hypothesis",
                             r"loop.*\bbefore\b.*hypothes")
 
     def test_hypotheses_are_tested_by_running_the_loop_not_reading_code(self):
-        self.assertFirmRule(self.phase1, "hypotheses are tested by running the loop",
+        self.assertRule(self.phase1, "hypotheses are tested by running the loop",
                             r"hypothes", r"running (the|that) loop.*\bnot\b.*reading")
 
     def test_intermittent_bugs_get_a_failure_count(self):
@@ -160,7 +141,7 @@ class DebugLoop(Rules):
                                 r"loop", r"regression test")
 
 
-class DebugLayerTrap(Rules):
+class DebugLayerTrap(Pins):
     """Criterion 6: the override-layer trap is named in Phase 2."""
 
     def setUp(self):
@@ -170,7 +151,7 @@ class DebugLayerTrap(Rules):
         self.assertRegex(self.phase2, r"(?i)layer-ordering trap")
 
     def test_a_fix_with_no_effect_sends_you_to_the_layer_that_wins(self):
-        self.assertFirmRule(self.phase2, "no-effect fix: stop editing it, find the layer before/after that wins",
+        self.assertRule(self.phase2, "no-effect fix: stop editing it, find the layer before/after that wins",
                             r"(no effect|changes nothing|nothing changes)", r"stop editing",
                             r"(before|after)", r"(wins|overrid)")
 
@@ -179,7 +160,7 @@ class DebugLayerTrap(Rules):
                                 r"middleware", r"precedence", r"cascade", r"cache")
 
 
-class RationalizationTables(Rules):
+class RationalizationTables(Pins):
     """Criterion 7: two-column excuse/reality tables, at least 5 rows, required rows on distinct rows."""
 
     TDD = {
@@ -231,7 +212,7 @@ class RationalizationTables(Rules):
         self.assertFalse(distinct_rows(self.TDD.values(), rows))
 
 
-class TddCharacterization(Rules):
+class TddCharacterization(Pins):
     """Criterion 8: characterization first, proved by sabotage."""
 
     def setUp(self):
@@ -241,7 +222,7 @@ class TddCharacterization(Rules):
         self.assertTrue(self.char, "/tdd needs a level-2 section on characterization")
 
     def test_characterize_before_changing_untested_code(self):
-        self.assertFirmRule(self.char, "characterize untested code before changing it",
+        self.assertRule(self.char, "characterize untested code before changing it",
                             r"before.*(no tests|untested|without tests)", r"characteri[sz]")
 
     def test_at_the_outermost_cheap_seam(self):
@@ -254,11 +235,11 @@ class TddCharacterization(Rules):
         self.assertRegex(found, r"(?i)(not fixed|instead of fix|never fix|don't fix|do not fix)")
 
     def test_sabotage_check_replaces_seen_to_fail(self):
-        self.assertFirmRule(self.char, "sabotage: break the behavior, see it fail, revert",
+        self.assertRule(self.char, "sabotage: break the behavior, see it fail, revert",
                             r"sabotage", r"fail", r"revert")
 
     def test_first_run_green_is_why_sabotage_exists(self):
-        self.assertFirmRule(self.char, "they pass on first run, so the red rule's proof is sabotage",
+        self.assertRule(self.char, "they pass on first run, so the red rule's proof is sabotage",
                             r"first run", r"red rule", r"sabotage")
 
     def test_changing_a_pinned_behavior_is_its_own_approved_step(self):
@@ -266,7 +247,7 @@ class TddCharacterization(Rules):
                                 r"pinned", r"own step", r"approv")
 
 
-class AdoptCharacterization(Rules):
+class AdoptCharacterization(Pins):
     """Criterion 9: /adopt's Milestone 0 follows /tdd's strategy."""
 
     def test_milestone_0_points_at_tdd_characterization_with_sabotage(self):
@@ -275,7 +256,7 @@ class AdoptCharacterization(Rules):
                                 r"characteri[sz]", r"/tdd", r"sabotage")
 
 
-class GuardianPost(Rules):
+class GuardianPost(Pins):
     """Criterion 10: POST audits the whole slice for suppressions, skips, deleted tests."""
 
     SUPPRESSIONS = ["@ts-ignore", "@ts-expect-error", "eslint-disable", "# noqa", "# type: ignore",
@@ -285,8 +266,8 @@ class GuardianPost(Rules):
     def setUp(self):
         self.post = section(sections(read("agents", "test-guardian.md")), r"^POST mode")
 
-    def assertFirmRule(self, text, why, *patterns):
-        found = super().assertFirmRule(text, why, *patterns)
+    def assertRule(self, text, why, *patterns):
+        found = super().assertRule(text, why, *patterns)
         self.assertNotRegex(prose(found), r"(?i)(\bnot|\bnon-?|\bun-?)critical|\bnot\b[^.]*critical",
                             why + " (the sentence says it is not critical)")
         return found
@@ -296,31 +277,31 @@ class GuardianPost(Rules):
                                 r"whole slice", r"red commit")
 
     def test_added_suppressions_are_critical_and_listed_in_the_rule(self):
-        found = self.assertFirmRule(self.post, "an added suppression is critical",
+        found = self.assertRule(self.post, "an added suppression is critical",
                                     r"added suppression", r"critical")
         for marker in self.SUPPRESSIONS:
             self.assertIn(marker, found, "the suppression rule must list " + marker)
 
     def test_added_skips_are_critical_and_listed_in_the_rule(self):
-        found = self.assertFirmRule(self.post, "an added skip is critical",
+        found = self.assertRule(self.post, "an added skip is critical",
                                     r"added skip", r"critical")
         for marker in self.SKIPS:
             self.assertIn(marker, found, "the skip rule must list " + marker)
 
     def test_deleted_test_files_are_critical(self):
-        self.assertFirmRule(self.post, "a deleted test file is critical",
+        self.assertRule(self.post, "a deleted test file is critical",
                             r"deleted test files?", r"critical")
 
     def test_a_lower_test_count_than_red_is_critical(self):
-        self.assertFirmRule(self.post, "a lower collected-test count than at red is critical",
+        self.assertRule(self.post, "a lower collected-test count than at red is critical",
                             r"(collected|test count)", r"(lower|fewer|drop)", r"red commit", r"critical")
 
     def test_downgrade_only_with_spec_or_recorded_approval(self):
-        self.assertFirmRule(self.post, "downgrade only when the spec or a recorded approval covers it",
+        self.assertRule(self.post, "downgrade only when the spec or a recorded approval covers it",
                             r"downgrad", r"only (when|if)", r"spec", r"approv")
 
 
-class ReviewFixes(Rules):
+class ReviewFixes(Pins):
     """/code-review findings on slice 5 (docs/specs/skill-content.md, slice record)."""
 
     def setUp(self):
@@ -328,22 +309,22 @@ class ReviewFixes(Rules):
 
     def test_stage_3_ends_with_a_green_commit_before_review(self):
         stage3 = section(self.feature, r"^Stage 3\b")
-        self.assertFirmRule(stage3, "Stage 3 commits the green implementation so Stage 5 can diff it",
+        self.assertRule(stage3, "Stage 3 commits the green implementation so Stage 5 can diff it",
                             r"commit", r"green", r"Stage 5")
 
     def test_stage_2_records_the_collected_test_count(self):
         stage2 = section(self.feature, r"^Stage 2\b")
-        self.assertFirmRule(stage2, "Stage 2 records the collected-test count for POST",
+        self.assertRule(stage2, "Stage 2 records the collected-test count for POST",
                             r"(collected|test count)", r"(slice record|commit message)")
 
     def test_a_brief_without_terms_gets_the_section(self):
         stage0 = section(self.feature, r"^Stage 0\b")
-        self.assertFirmRule(stage0, "a brief without Terms gets a Terms section in /discover's format",
+        self.assertRule(stage0, "a brief without Terms gets a Terms section in /discover's format",
                             r"(lacks|has no|without)", r"\bTerms\b", r"(add|create)", r"/discover")
 
     def test_intermittent_regression_test_pins_the_deterministic_cause(self):
         phase4 = section(sections(read("skills", "debug", "SKILL.md")), r"^Phase 4\b")
-        self.assertFirmRule(phase4, "an intermittent bug's regression test pins the deterministic cause",
+        self.assertRule(phase4, "an intermittent bug's regression test pins the deterministic cause",
                             r"intermittent", r"deterministic", r"(stress|50)")
 
     def test_guardian_lists_focus_markers_as_skips(self):
@@ -353,7 +334,7 @@ class ReviewFixes(Rules):
             self.assertIn(marker, found)
 
 
-class Docs(Rules):
+class Docs(Pins):
     """Criterion 13: README rows and the review-depth bullet."""
 
     def setUp(self):

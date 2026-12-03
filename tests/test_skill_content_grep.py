@@ -12,12 +12,11 @@ import subprocess
 import tempfile
 import unittest
 
-from test_retro_contract import read, sections, section
-from test_skill_content_contract import Rules
+from test_retro_contract import Pins, read, sections, section
 
 SH = shutil.which("sh")
 
-class Stage5MarkerGrep(Rules):
+class Stage5MarkerGrep(Pins):
     """Criterion 11: Stage 5 runs POST on a marker hit; the command is run for real.
 
     Contract for the command: it prints the matching added lines, so empty output
@@ -54,7 +53,7 @@ class Stage5MarkerGrep(Rules):
         return cmd
 
     def test_post_runs_when_test_files_changed_or_on_a_marker_hit(self):
-        self.assertFirmRule(self.stage5, "POST runs when test files changed, or on a marker hit",
+        self.assertRule(self.stage5, "POST runs when test files changed, or on a marker hit",
                             r"POST", r"test files (changed|moved)", r"\bor\b", r"marker")
 
     def run_case(self, files, before=None, after=None):

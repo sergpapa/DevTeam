@@ -12,6 +12,16 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NEGATION = r"(?i)\b(never|not|no|don't|do not|without)\b"
+# Words that reverse a rule. Narrower than NEGATION, so a rule that must say
+# "no tests" or "not by reading" still passes assertRule, while "never" and
+# "don't" fail it. A rule that must say "never" is pinned with assertProhibition.
+HARD_NEGATION = r"(?i)\b(never|don't|do not|doesn't|does not|shouldn't|should not|acceptable|ignore these)\b"
+PROHIBITION = r"(?i)\b(never|not|no|nothing|don't|do not|without)\b"
+
+
+def prose(sentence):
+    """The sentence with code spans removed, so `pragma: no cover` is not read as a negation."""
+    return re.sub(r"`[^`]*`", "", sentence)
 
 
 def read(*parts):
@@ -67,9 +77,17 @@ def ladder(body):
 
 class Pins(unittest.TestCase):
     def assertRule(self, text, why, *patterns):
-        """Some sentence holds every pattern and is not negated."""
+        """Some sentence holds every pattern and no reversing word outside code spans."""
         found = sentence_with(text, *patterns)
         self.assertIsNotNone(found, why)
+        self.assertNotRegex(prose(found), HARD_NEGATION, why + " (the rule sentence is reversed)")
+        return found
+
+    def assertProhibition(self, text, why, *patterns):
+        """Some sentence holds every pattern and a negation outside code spans: a "never do X" rule."""
+        found = sentence_with(text, *patterns)
+        self.assertIsNotNone(found, why)
+        self.assertRegex(prose(found), PROHIBITION, why + " (the prohibition lost its negation)")
         return found
 
     def assertPositiveRule(self, text, why, *patterns):
@@ -132,11 +150,11 @@ class FeatureEndsWithRetroCheck(Pins):
                                 r"/retro", r"stage 2")
 
     def test_nothing_is_applied_before_approval(self):
-        self.assertRule(self.body, "nothing may be applied before the user approves it",
+        self.assertProhibition(self.body, "nothing may be applied before the user approves it",
                         r"(nothing|no change)[^.]{0,40}appl[^.]{0,60}(before|until|without)[^.]{0,40}approv")
 
     def test_approved_changes_get_their_own_commit(self):
-        self.assertRule(self.body, "approved retro changes must not ride in the slice's commit",
+        self.assertProhibition(self.body, "approved retro changes must not ride in the slice's commit",
                         r"(own|separate) commit")
 
     def test_final_report_carries_the_retro_line(self):
