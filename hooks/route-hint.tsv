@@ -5,7 +5,7 @@
 # with a router, held-out or quiet row that shows it (tests/router/*.tsv).
 retro	(keep|kept) (forgetting|doing|making)
 retro	(stops?|stop (it|this|that)) (happening|recurring)
-retro	(third|fourth|fifth) time
+retro	(third|fourth|fifth) time (you|this week)
 retro	(two|three|four) times this week
 retro	you did it again
 retro	what should change so
@@ -16,7 +16,7 @@ adr	decision record
 adopt	(codebase|repo|project|code)[a-z ,']{0,30}(no|zero) (docs|documentation)
 adopt	(undocumented|nobody documented)
 adopt	(inherited|took over|taken over|bought)[a-z ,']{0,30}(codebase|repo|project)
-adopt	onboard (it|this|the)
+adopt	onboard it so|onboard (this|the) [a-z ]{0,30}(codebase|repo|project)
 adopt	existing repo with no roadmap
 edge	awwwards|award-winning|award winning
 edge	(bold|premium|brutalist|dramatic|experimental)[a-z ,]{0,30}(look|feel|site|design|portfolio|landing)
@@ -25,17 +25,16 @@ project	(resume|pick up)[a-z ]{0,20}(project|roadmap)
 project	where the roadmap
 project	(build|plan)[a-z ,'-]{0,40}from scratch
 project	(through|all the way) to (a )?(working |first )?(v1|release)
-discover	idea for a|product idea|app idea|idea is still vague|fuzzy idea|rough idea
+discover	idea for a (new )?(product|app|tool|service|business|startup)|product idea|app idea|idea is still vague|fuzzy idea|rough idea
 discover	i want an app
 discover	(not sure|work out) what it should do
 hygiene	(cleanup|clean-up|hygiene) pass
 hygiene	dead code|dead files|leaked secrets
-tdd	failing tests?
-tdd	tests? [a-z ]{0,40}first
+tdd	(write|add) [a-z ]{0,30}tests?[a-z ]{0,40} (first|before)
 tdd	(write|add) [a-z ]{0,20}tests? for
 tdd	cover [a-z ]{0,30}with tests
 debug	no idea why|(can't|cannot|can not) (tell|figure out|explain) (why|it)|nobody can explain
-debug	randomly|intermittent|every (so often|few days)
+debug	randomly (logs|fails?|crashes|drops|hangs|breaks|errors)|intermittent|every (so often|few days)
 debug	sometimes [a-z -]{0,30}(fails?|charges?|crash|logs|hangs|drops)
 debug	double-charg|charges? [a-z ]{0,20}twice
 feature	^(add|build|implement) (a |an |the )?[a-z -]{0,30}(button|page|export|import|download|mode|endpoint|screen|form|reset)

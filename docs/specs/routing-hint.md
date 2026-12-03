@@ -32,7 +32,7 @@ The hook as Claude Code runs it: a JSON payload on stdin of `sh hooks/route-hint
 - No clean-up of old state files beyond what the OS temp directory does.
 
 ## Assumptions (proposed defaults, not asked)
-- State lives in `${DEVTEAM_ROUTE_HINT_DIR:-${TMPDIR:-/tmp}/devteam-route-hint}/<session_id>`, one skill name per line.
+- State lives in `$DEVTEAM_ROUTE_HINT_DIR`, else `$XDG_CACHE_HOME/devteam/route-hint`, else `$HOME/.cache/devteam/route-hint` when `HOME` is an existing directory, as `<session_id>`, one skill name per line. A record that is a symlink is never written. (Changed after /code-review: the first default was a shared temp dir.)
 - A missing or invalid session id still gets a hint, just not recorded.
 - Prompts are lowercased in ASCII only; non-ASCII letters match as typed.
 - Speed is measured and recorded, not pinned in a test, because timing tests on Windows are flaky.

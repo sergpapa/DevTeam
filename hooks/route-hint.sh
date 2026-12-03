@@ -10,8 +10,10 @@
 #
 # Silent when: DEVTEAM_ROUTE_HINT=off, the prompt starts with '/', nothing
 # matches, or this session was already hinted toward the matched skill. State is
-# one file per session id under DEVTEAM_ROUTE_HINT_DIR (default: the temp dir),
-# one skill per line; an id that is not [A-Za-z0-9_-] gets a hint, no record.
+# one file per session id under DEVTEAM_ROUTE_HINT_DIR (default:
+# $XDG_CACHE_HOME or $HOME/.cache, then devteam/route-hint), one skill per line;
+# an id that is not [A-Za-z0-9_-], or a record that is a symlink, gets a hint
+# and no record.
 # Always exits 0 and never writes stderr: a hint is never worth a broken prompt.
 
 [ "${DEVTEAM_ROUTE_HINT:-on}" = off ] && exit 0
@@ -151,8 +153,18 @@ rest=${out#*"$nl"}
 skill=${rest%%"$nl"*}
 quote=${rest#*"$nl"}
 
-state=${DEVTEAM_ROUTE_HINT_DIR:-${TMPDIR:-/tmp}/devteam-route-hint}
-case $sid in ''|*[!A-Za-z0-9_-]*) record= ;; *) record=$state/$sid ;; esac
+# State is per user, never in a shared temp dir: another local user could plant
+# a symlink there and have the append below write into one of your files.
+# HOME must already exist: Git for Windows rewrites an empty HOME to
+# "<cwd>/=", which would otherwise put state inside the user's project.
+if [ -n "${DEVTEAM_ROUTE_HINT_DIR:-}" ]; then state=$DEVTEAM_ROUTE_HINT_DIR
+elif [ -n "${XDG_CACHE_HOME:-}" ]; then state=$XDG_CACHE_HOME/devteam/route-hint
+elif [ -n "${HOME:-}" ] && [ -d "$HOME" ]; then state=$HOME/.cache/devteam/route-hint
+else state=
+fi
+record=
+case $sid in ''|*[!A-Za-z0-9_-]*) ;; *) [ -n "$state" ] && record=$state/$sid ;; esac
+if [ -n "$record" ] && [ -L "$record" ]; then record=; fi
 if [ -n "$record" ] && [ -f "$record" ]; then
   while IFS= read -r seen || [ -n "$seen" ]; do
     [ "$seen" = "$skill" ] && exit 0
