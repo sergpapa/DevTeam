@@ -13,8 +13,8 @@ This is a **direction, not a template** — distilled from award-circuit sites (
 
 Deeper references in this skill's folder — load only what the task needs:
 - `references/design-language.md` — the six direction profiles (dial sheets + signature-move shortlists), and the shared vocabularies with concrete numbers (type, color, composition, motion), anti-patterns.
-- `references/motion-math.md` — algorithms and constants: particles, flow fields, noise, lerp/spring math, shader staples, scroll choreography, 60fps rules.
-- `references/stack.md` — the current all-free stack, paid→free font map, hosting/CMS notes, progressive-enhancement ladder.
+- `references/motion-math.md` — algorithms and constants: particles, flow fields, noise, lerp/spring math, shader staples, scroll choreography, scroll films, 60fps rules.
+- `references/stack.md` — the current all-free stack, component and particle sources (React Bits, tsParticles), paid→free font map, hosting/CMS notes, progressive-enhancement ladder.
 
 ## The Laws (apply to every build, every profile)
 
@@ -60,10 +60,14 @@ Write these tokens into the spec/CSS custom properties first; pages come after:
 
 Climb this ladder only as far as the effect requires — the premium feel comes from timing, typography, and restraint, not shader complexity (several award winners are Canvas2D or pure CSS):
 1. **CSS only** — inversion, marquees, masked line reveals, scroll-driven scrubbing, `linear()` springs.
-2. **Canvas2D** — particle fields, constellation/flow-field backdrops, text-to-particles (algorithms in `motion-math.md`).
+2. **Canvas2D** — particle fields, constellation/flow-field backdrops, text-to-particles (algorithms in `motion-math.md`), image-sequence scroll films.
 3. **SVG filters** — gooey/metaball, line-draw.
 4. **WebGL effects layer** (OGL/curtains.js) — image displacement transitions, hover distortion.
 5. **Full 3D scene** (Three.js WebGPURenderer + TSL, WebGL2 fallback) — only when the 3D world IS the hero moment (the WebGL-immersive profile).
+
+**Shop before you build.** At each rung, check whether a free source already has the effect: **React Bits** for animated text, backgrounds and cards; **tsParticles** for a stock particle field (never particles.js — unmaintained since 2016). Copy it in, then retune it to the system from Step 2 and audit it against the Floors — rules and licence limits in `stack.md`. Hand-write the effect when it is the signature motif and a library version would read as a template.
+
+**Scroll films** — a pinned image-sequence camera move, layers of one render parting, a path that draws itself, a sideways reel of stills — are the strongest moments for the cinematic-scrubbed motion dial. Recipes, frame budgets and the phone and reduced-motion versions are in `motion-math.md` ("Scroll films").
 
 Scroll effects: **scrubbed** only where 1:1 scroll coupling is the point (pinned sequence, horizontal gallery); **triggered-once** for everything else so the page never fights the user's scroll speed. Never hijack the whole page's scroll.
 

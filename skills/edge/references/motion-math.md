@@ -105,6 +105,25 @@ gsap.ticker.lagSmoothing(0);
 - **Split-text reveals:** GSAP SplitText (3.13+: free, aria built in, `autoSplit` re-splits on resize) with `yPercent: 100→0` inside masked line wrappers, stagger 0.02–0.08s, expo-out. Always `.revert()` on cleanup.
 - **Variable-font axes:** drive `font-variation-settings` from scroll (pure CSS `animation-timeline: scroll()`) or cursor proximity (rAF-batched JS). It triggers reflow — headlines only, never paragraphs.
 
+## Scroll films — when the scroll IS the signature moment
+
+Four moments that make a page feel like the visitor is directing a camera. Each one is a bounded, pinned section (Law 1: one per view); the rest of the page scrolls normally. All four keep real text in the DOM over the effect, never baked into frames or canvas.
+
+**1. Image-sequence film** (the scrollbar plays a rendered camera move):
+- Section height = pin length (300–500vh); inside it a `position: sticky` full-viewport `<canvas>`. Frame index `i = round(p * (N - 1))` from normalized progress; `drawImage` only when `i` changes, cover-fit, DPR capped at 2.
+- Frames: 60–150 is the working range. Past ~150, ask whether a shorter move or a video does it. WebP/AVIF; a landscape cut (~1600px wide) and a separate portrait cut for phones, with half the frames.
+- Loading is the whole game: frame 0 is a real `<img>` in the HTML (the LCP candidate, `fetchpriority="high"`). Load the rest after first paint, coarse-first — every 8th frame, then fill the gaps — so an early scrub already works. Decode off the render path (`img.decode()` / `createImageBitmap`). Start the fetch only when the section nears the viewport.
+- Video-scrub alternative (`video.currentTime = p * duration`) is lighter on bytes, but seeking stutters unless every frame is a keyframe (`-g 1` encode), which inflates the file. Prefer frames for anything longer than a few seconds.
+- Reduced motion / no JS: no pin; show 3–5 key stills as a plain stacked sequence with their captions.
+
+**2. Layered parallax from one render** (a scene parts as you scroll): cut 4–6 alpha layers from ONE render at identical canvas size, so they reassemble exactly at rest. Each layer translates at its own rate on a shared `view-timeline` (CSS scroll-driven, staggered `animation-range` or per-layer `--offset`). Phones get a portrait cut with fewer layers. Reduced motion: layers sit at rest, i.e. the original render.
+
+**3. Self-drawing path** (a route, signature or timeline draws itself): SVG `<path pathLength="1">` with `stroke-dasharray: 1`, `stroke-dashoffset` 1→0 on a `view()` timeline or ScrollTrigger scrub (DrawSVG when the path is complex). Markers along the path reveal at their own `animation-range`. Reduced motion: path fully drawn.
+
+**4. Sideways reel** (stills slide past while you scroll down): pin the section and translate the track by `-(trackWidth - viewportWidth) * p`. One per page, visible arrows, and keyboard focus on each item scrolls it into view. On phones, drop the pin and make it a native horizontal `scroll-snap` row — the user's own swipe, no hijack.
+
+For all four: CSS scroll-driven animation where it can express the effect (off-main-thread), `@supports` gate per `stack.md`; ScrollTrigger when the effect needs JS state (frame drawing, pin spacing). Check every film at several scroll positions on desktop and phone, not only at the top — a film that looks right at 0% can be blank or misaligned at 60%.
+
 ## The 60fps rules
 
 1. **Animate `transform`/`opacity` only** in DOM land; everything else risks layout/paint per frame (including `font-variation-settings` — budget it).
